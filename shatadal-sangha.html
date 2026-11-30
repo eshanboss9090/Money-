@@ -47,6 +47,11 @@
   .report-box{background:#FFFBF0;border:1px solid #FFE8B0;border-radius:16px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6}
   .report-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #FFE0A0}
   .del{color:#c21807;background:none;padding:4px 8px;font-size:12px}
+  .hist-btn{width:100%;background:#FFF0C2;color:#7a0000;margin-top:10px;padding:8px;font-size:13px}
+  .hist-box{background:#FFFBF0;border:1px dashed #FFB300;border-radius:12px;padding:10px;margin-top:8px}
+  .hist-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed #FFE0A0;font-size:13px}
+  .hist-item:last-child{border-bottom:0}
+  .hist-del{background:#FFE8E8;color:#c21807;padding:5px 9px;font-size:12px;border-radius:8px}
   .footer{text-align:center;margin-top:18px;padding:16px 10px 4px;color:#999;font-size:12px;line-height:1.6}
   .footer b{color:#8B0000;font-size:13px}
   .footer .line{width:40px;height:2px;background:#FFD700;margin:6px auto;border-radius:2px}
@@ -108,7 +113,6 @@ const dbRef = firebase.database().ref('shatadal_v2_data');
 let isView = window.location.hash.includes('view=1') || window.location.hash.includes('v=');
 let data = {members:[], expenses:[]};
 let firebaseReady = false;
-
 dbRef.on('value', (snap)=>{
   let val = snap.val();
   if(val){
@@ -123,16 +127,13 @@ dbRef.on('value', (snap)=>{
   document.getElementById('status').innerText = '🔴 Firebase Error: ' + err.message;
   alert('Firebase Rules এ সমস্যা! Rules এ .read/.write true করে Publish দাও। Error: '+err.message);
 });
-
 let currentYear = new Date().getFullYear();
 const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 const bn = n => Number(n||0).toLocaleString('bn-BD');
 let lastReportText = ""; let lastViewLink = "";
 function save(){
   if(isView) return;
-  // Firebase এ সেভ, এরর হলে দেখাবে
   dbRef.set(data).then(()=>{ console.log('Saved OK'); }).catch(e=>{ alert('সেভ হয় নাই! Rules ঠিক করো: '+e.message); });
-  // সাথে সাথে স্ক্রিনেও দেখাও, Firebase এর জন্য অপেক্ষা করো না
   render();
 }
 function showTab(t){ ['home','khoroch','report','backup'].forEach(x=>{ document.getElementById('tab-'+x).classList.toggle('hidden', x!==t); document.getElementById('tb-'+x).classList.toggle('active', x===t); }); }
@@ -159,6 +160,17 @@ function addDeposit(){
 }
 function addExpense(){ if(isView) return; let t=document.getElementById('expTitle').value.trim(), a=parseFloat(document.getElementById('expAmount').value); if(!t||!a) return alert('নাম আর টাকা দুইটাই দাও'); if(!data.expenses) data.expenses=[]; data.expenses.push({title:t, amount:a, year:currentYear, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; save(); }
 function deleteMember(id){ if(isView) return; if(!confirm('মুছবে?')) return; data.members=data.members.filter(x=>String(x.id)!==String(id)); save(); }
+function toggleHistory(id){ let el=document.getElementById('hist-'+id); if(el) el.classList.toggle('hidden'); }
+function deleteDeposit(memberId, depIndex){
+  if(isView) return;
+  let mem=data.members.find(x=>String(x.id)===String(memberId));
+  if(!mem || !mem.deposits || !mem.deposits[depIndex]) return;
+  let d=mem.deposits[depIndex];
+  if(!confirm(mem.name+' এর '+d.month+' '+bn(d.year||2026)+' এর ৳'+bn(d.amount)+' টাকাটা মুছবা?')) return;
+  mem.deposits.splice(depIndex,1);
+  save();
+  alert('মুছে ফেলা হয়েছে! এখন চাইলে সঠিক টাকাটা আবার জমা দাও।');
+}
 function makeViewLink(){ let base=window.location.origin + window.location.pathname; lastViewLink=base+'#view=1'; let box=document.getElementById('viewLinkOut'); box.classList.remove('hidden'); box.innerText=lastViewLink; }
 function copyViewLink(){ if(!lastViewLink) return alert('আগে লিংক বানাও'); navigator.clipboard.writeText(lastViewLink); alert('লিংক কপি হয়ে গেছে!'); }
 function makeReport(){
@@ -204,7 +216,9 @@ function render(){
   list.innerHTML=!data.members.length?'<p style="text-align:center;color:#999">এখনো কেউ নাই। নিচে সদস্য যোগ করো।</p>':data.members.map(m=>{
     let totalYear=(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0);
     let monthHtml=months.map(mo=>{ let sum=(m.deposits||[]).filter(d=>d.month===mo && (d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0); return `<div class="m ${sum===0?'zero':''}"><small>${mo}</small><b>৳${bn(sum)}</b></div>`; }).join('');
-    return `<div class="member"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.name.charAt(0)}</div><div><h4>${m.name}</h4><p>📞 ${m.mobile||'নম্বর নাই'} • ${bn(currentYear)} তে মোট: ৳${bn(totalYear)}</p></div></div><div><span class="pill">৳${bn(totalYear)}</span>${isView?'':'<br><button class="del" onclick="deleteMember('+m.id+')">মুছো</button>'}</div></div><div class="months">${monthHtml}</div></div>`;
+    let depList=(m.deposits||[]).map((d,idx)=>`<div class="hist-item"><span>${d.month} ${bn(d.year||2026)} • ${d.date||''} — <b>৳${bn(d.amount)}</b></span>${isView?'':'<button class="hist-del" onclick="deleteDeposit('+m.id+','+idx+')">❌ মুছো</button>'}</div>`).join('') || '<p style="font-size:13px;color:#999;text-align:center">এখনো কোনো জমা নাই</p>';
+    let histBtn=isView?'':'<button class="hist-btn" onclick="toggleHistory('+m.id+')">📜 জমার হিস্টরি দেখো ('+(m.deposits||[]).length+'টা)</button><div id="hist-'+m.id+'" class="hist-box hidden">'+depList+'</div>';
+    return `<div class="member"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.name.charAt(0)}</div><div><h4>${m.name}</h4><p>📞 ${m.mobile||'নম্বর নাই'} • ${bn(currentYear)} তে মোট: ৳${bn(totalYear)}</p></div></div><div><span class="pill">৳${bn(totalYear)}</span>${isView?'':'<br><button class="del" onclick="deleteMember('+m.id+')">মুছো</button>'}</div></div><div class="months">${monthHtml}</div>${histBtn}</div>`;
   }).join('');
   let el=document.getElementById('expList'); el.innerHTML=!(data.expenses||[]).length?'<p style="color:#999;text-align:center">কোনো খরচ নাই</p>':data.expenses.map(e=>`<div class="exp-item"><div><b>${e.title}</b><br><small>${e.date} • ${bn(e.year||2026)}</small></div><b style="color:#c21807">- ৳${bn(e.amount)}</b></div>`).reverse().join('');
   let yearData=data.members.map(m=>({name:m.name, total:(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0)})).sort((a,b)=>b.total-a.total);
