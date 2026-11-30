@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shatadal Sangha - Live Hisab</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
+body{background:#f0f2f5;padding:15px}
+.card{background:#fff;border-radius:16px;padding:18px;max-width:480px;margin:0 auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{text-align:center;color:#1a73e8;font-size:24px}
+p.sub{text-align:center;color:#666;margin:5px 0 15px}
+.live{display:flex;justify-content:space-between;background:#e8f0fe;padding:12px;border-radius:12px;margin-bottom:15px}
+.live b{font-size:22px;color:#1a73e8}
+.live span{font-size:12px;color:#555}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:16px}
+button{width:100%;padding:13px;border:none;border-radius:10px;background:#1a73e8;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+button.green{background:#0d9d57}
+.member{display:flex;justify-content:space-between;align-items:center;background:#f8f9fa;padding:12px;border-radius:10px;margin-bottom:8px}
+.member b{font-size:16px}
+.member small{color:#666}
+.del{background:#ff3b30;padding:6px 10px;width:auto;font-size:13px}
+.badge{background:#0d9d57;color:#fff;font-size:11px;padding:2px 8px;border-radius:20px}
+.top{display:flex;gap:8px;margin-bottom:12px}
+.top button{flex:1;background:#eee;color:#333}
+.top button.active{background:#1a73e8;color:#fff}
+#adminArea{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🌸 শতদল সংঘ 🌸</h1>
+<p class="sub">লাইভ হিসাব • Firebase Connected</p>
+
+<div class="top">
+<button id="btnView" class="active" onclick="showView()">👀 View</button>
+<button id="btnAdmin" onclick="showAdmin()">🔐 Admin</button>
+</div>
+
+<div class="live">
+<div><span>মোট জমা</span><br><b id="total">০ টাকা</b></div>
+<div style="text-align:right"><span>সদস্য</span><br><b id="count">০ জন</b></div>
+</div>
+
+<div id="adminArea">
+<input id="name" placeholder="সদস্যের নাম লিখো (যেমন: রাহুল)">
+<input id="amount" type="number" placeholder="টাকার পরিমাণ (যেমন: 200)">
+<button class="green" onclick="addMember()">+ টাকা যোগ করো</button>
+<p style="text-align:center;font-size:12px;color:#888;margin-top:8px">তুমি যোগ করলেই সবার ফোনে লাইভ আপডেট হবে</p>
+</div>
+
+<h3 style="margin:15px 0 10px">সদস্য তালিকা</h3>
+<div id="list"><p style="text-align:center;color:#999">লোড হচ্ছে...</p></div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD5k6IpgYOZy-g6Ms2k96fzNpWGO58Rrq0",
+  authDomain: "shatadal-sangha.firebaseapp.com",
+  databaseURL: "https://shatadal-sangha-default-rtdb.firebaseio.com",
+  projectId: "shatadal-sangha",
+  storageBucket: "shatadal-sangha.firebasestorage.app",
+  messagingSenderId: "908126997649",
+  appId: "1:908126997649:web:3226a6e1c27936580c0330"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const ref = db.ref('shatadal/members');
+
+let isAdmin = false;
+
+function showView(){
+  isAdmin=false;
+  document.getElementById('adminArea').style.display='none';
+  document.getElementById('btnView').classList.add('active');
+  document.getElementById('btnAdmin').classList.remove('active');
+  render();
+}
+function showAdmin(){
+  let pin = prompt("Admin PIN দাও (তোমার PIN: 1234)");
+  if(pin==="1234"){
+    isAdmin=true;
+    document.getElementById('adminArea').style.display='block';
+    document.getElementById('btnAdmin').classList.add('active');
+    document.getElementById('btnView').classList.remove('active');
+    render();
+  } else { alert("ভুল PIN!"); }
+}
+function addMember(){
+  let name = document.getElementById('name').value.trim();
+  let amount = parseInt(document.getElementById('amount').value);
+  if(!name || !amount){ alert("নাম আর টাকা দাও"); return; }
+  ref.push({name:name, amount:amount, time: Date.now()});
+  document.getElementById('name').value='';
+  document.getElementById('amount').value='';
+  alert("যোগ হয়ে গেছে! সবার ফোনে লাইভ দেখাবে");
+}
+function deleteMember(key){
+  if(confirm("ডিলিট করবা?")) ref.child(key).remove();
+}
+
+let allData = {};
+ref.on('value', (snap)=>{
+  allData = snap.val() || {};
+  render();
+});
+
+function render(){
+  let list = document.getElementById('list');
+  let total = 0; let keys = Object.keys(allData);
+  if(keys.length===0){ list.innerHTML='<p style="text-align:center;color:#999">এখনো কোনো হিসাব নাই</p>'; }
+  else {
+    // গ্রুপ করে দেখানো
+    let grouped = {};
+    keys.forEach(k=>{
+      let m = allData[k];
+      if(!grouped[m.name]) grouped[m.name]={total:0, count:0, keys:[]};
+      grouped[m.name].total += m.amount;
+      grouped[m.name].count++;
+      grouped[m.name].keys.push(k);
+    });
+    let html='';
+    for(let name in grouped){
+      total += grouped[name].total;
+      html += `<div class="member"><div><b>${name}</b><br><small>${grouped[name].count} বার • মোট ${grouped[name].total} টাকা</small></div>
+      <div>${isAdmin?`<button class="del" onclick="deleteMember('${grouped[name].keys[0]}')">ডিলিট</button>`:''} <span class="badge">Paid</span></div></div>`;
+    }
+    list.innerHTML = html;
+  }
+  // টোটাল হিসাব
+  Object.values(allData).forEach(m=> total+=0); // already counted above
+  let realTotal = 0;
+  Object.values(allData).forEach(m=> realTotal+=m.amount);
+  document.getElementById('total').innerText = realTotal + ' টাকা';
+  document.getElementById('count').innerText = Object.keys(allData).length + ' টি এন্ট্রি';
+}
+</script>
+</body>
+</html>
