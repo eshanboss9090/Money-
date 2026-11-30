@@ -178,6 +178,44 @@
       transform: scale(0.96);
     }
 
+    /* Undo Toast Bar */
+    .undo-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      background: var(--dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 999;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .undo-btn {
+      background: #f43f5e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .undo-btn:active {
+      transform: scale(0.96);
+    }
+
     /* Wallet Tabs */
     .wallet-tabs {
       display: grid;
@@ -633,6 +671,11 @@
     </div>
   </div>
 
+  <div class="undo-toast" id="bkashUndoBar">
+    <span>✔ ২,৫০০৳ বিকাশ সেভিংস যোগ হয়েছে</span>
+    <button type="button" class="undo-btn" onclick="undoBkashSave()">Undo</button>
+  </div>
+
   <script>
     const STORAGE_KEY = "eshan_dual_money_tracker_v4";
 
@@ -685,6 +728,8 @@
     let activeType = "expense";
     let activeFilter = "all";
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let lastBkashEntryId = null;
+    let bkashUndoTimer = null;
 
     const today = new Date().toISOString().split("T")[0];
     document.getElementById("dateInput").value = today;
@@ -694,8 +739,26 @@
     }
 
     function quickBkashSave() {
+      const currentMonth = today.slice(0, 7);
+      const alreadyAdded = entries.some(
+        e => e.wallet === "mine" &&
+             e.type === "expense" &&
+             e.category.includes("বিকাশ সেভিংস") &&
+             e.date.startsWith(currentMonth)
+      );
+
+      if (alreadyAdded) {
+        alert("এই মাসে already জমা হয়ে গেছে!");
+        return;
+      }
+
+      if (!confirm("এই মাসের ২,৫০০৳ বিকাশ সেভিংস যোগ করবো?")) {
+        return;
+      }
+
+      const newId = Date.now();
       entries.unshift({
-        id: Date.now(),
+        id: newId,
         wallet: "mine",
         type: "expense",
         amount: 2500,
@@ -703,9 +766,32 @@
         note: "মাসিক বিকাশ সেভিংস",
         date: today
       });
+
       persist();
       if (activeWallet !== "mine") switchWallet("mine");
       else renderAll();
+
+      lastBkashEntryId = newId;
+      const undoBar = document.getElementById("bkashUndoBar");
+      undoBar.style.display = "flex";
+
+      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
+      bkashUndoTimer = setTimeout(() => {
+        undoBar.style.display = "none";
+        lastBkashEntryId = null;
+      }, 5000);
+    }
+
+    function undoBkashSave() {
+      if (!lastBkashEntryId) return;
+
+      entries = entries.filter(e => e.id !== lastBkashEntryId);
+      persist();
+      renderAll();
+
+      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
+      document.getElementById("bkashUndoBar").style.display = "none";
+      lastBkashEntryId = null;
     }
 
     function switchWallet(w) {
