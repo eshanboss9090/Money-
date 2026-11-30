@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dual Money Tracker v4 — ESHAN</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --my-color: #0f766e;
+      --dad-color: #1d4ed8;
+      --debt-color: #9a3412;
+      --inc: #16a34a;
+      --exp: #dc2626;
+      --dark: #0f172a;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+
+    /* Sticky Top Summary */
+    .sticky-top {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      margin-bottom: 10px;
+      position: sticky;
+      top: 6px;
+      z-index: 100;
+      border: 1px solid #e2e8f0;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .badge {
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .wallets-overview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wallet-card {
+      border-radius: 12px;
+      padding: 9px 10px;
+      border: 1.5px solid transparent;
+    }
+
+    .wallet-card.mine {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .wallet-card.dad {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .w-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .wallet-card.mine .w-label { color: var(--my-color); }
+    .wallet-card.dad .w-label { color: var(--dad-color); }
+
+    .w-bal {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .w-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .debt-due-bar {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #9a3412;
+    }
+
+    /* bKash Monthly Savings Strip */
+    .bkash-strip {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bkash-left {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #9d174d;
+    }
+
+    .bkash-sub {
+      font-size: 0.68rem;
+      color: #be185d;
+      font-weight: 600;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .bkash-btn {
+      background: #db2777;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bkash-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Undo Toast Bar */
+    .undo-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      background: var(--dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 999;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .undo-btn {
+      background: #f43f5e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .undo-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Wallet Tabs */
+    .wallet-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .w-tab {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .w-tab.active-mine {
+      background: var(--my-color);
+      color: #ffffff;
+      border-color: var(--my-color);
+    }
+
+    .w-tab.active-dad {
+      background: var(--dad-color);
+      color: #ffffff;
+      border-color: var(--dad-color);
+    }
+
+    .w-tab.active-debt {
+      background: var(--debt-color);
+      color: #ffffff;
+      border-color: var(--debt-color);
+    }
+
+    /* Form Card */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .type-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .type-btn.active-exp {
+      background: var(--exp);
+      color: #fff;
+      border-color: var(--exp);
+    }
+
+    .type-btn.active-inc {
+      background: var(--inc);
+      color: #fff;
+      border-color: var(--inc);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .info-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .info-note.debt-note {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #9a3412;
+    }
+
+    .person-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .p-card {
+      background: #fff;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .p-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #7c2d12;
+      display: block;
+    }
+
+    .p-amt {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #c2410c;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tx-item {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .tx-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tx-amt {
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .tx-amt.inc { color: var(--inc); }
+    .tx-amt.exp { color: var(--exp); }
+
+    .del-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .sec-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn-main {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sec {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin: 4px 0 0 0;
+      min-height: 15px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .reset-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sticky-top">
+      <div class="header-row">
+        <h1 class="title">Dual Money Tracker v4</h1>
+        <span class="badge">ESHAN</span>
+      </div>
+
+      <div class="wallets-overview">
+        <div class="wallet-card mine">
+          <span class="w-label">আমার টাকা (টিউশন + নিজস্ব)</span>
+          <span class="w-bal" id="myBal">0৳</span>
+          <div class="w-sub">
+            <span id="myIncTxt">আয়: 0৳</span>
+            <span id="myExpTxt">খরচ: 0৳</span>
+          </div>
+        </div>
+
+        <div class="wallet-card dad">
+          <span class="w-label">বাবার টাকা (কিস্তি + পরিবার)</span>
+          <span class="w-bal" id="dadBal">0৳</span>
+          <div class="w-sub">
+            <span id="dadIncTxt">পাওয়া: 0৳</span>
+            <span id="dadExpTxt">খরচ: 0৳</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="debt-due-bar">
+        <span>🤝 মোট বাকি ধার / বকেয়া: <strong id="totalDebtDue">0৳</strong></span>
+        <span id="debtBreakdownShort" style="font-size:0.68rem;">Joya: 0৳ • Frds: 0৳ • মুদি: 0৳</span>
+      </div>
+    </div>
+
+    <div class="bkash-strip">
+      <div class="bkash-left">
+        <span>📱 মাসিক বিকাশ সেভিংস (২,৫০০৳)</span>
+        <span class="bkash-sub" id="bkashMonthStatus">এই মাসে জমা: 0 / 2,500৳</span>
+      </div>
+      <button type="button" class="bkash-btn" onclick="quickBkashSave()">+2,500৳ জমা</button>
+    </div>
+
+    <div class="wallet-tabs">
+      <button type="button" class="w-tab active-mine" id="tabMine" onclick="switchWallet('mine')">💼 আমার টাকা</button>
+      <button type="button" class="w-tab" id="tabDad" onclick="switchWallet('dad')">🏦 বাবার টাকা</button>
+      <button type="button" class="w-tab" id="tabDebt" onclick="switchWallet('debt')">🤝 ধার / বাকি</button>
+    </div>
+
+    <div class="info-note" id="kistiBanner">
+      📅 রিমাইন্ডার: সপ্তাহে ২ দিন (রবিবার ও বুধবার) কিস্তির হিসাব এখানে রাখো। বাবা ম্যানেজ করতে না পারলে তুমি নিজের টাকা থেকে দিলে “বাবার হয়ে কিস্তি দেওয়া” খাতে লিখে রেখো।
+    </div>
+
+    <div class="info-note debt-note" id="debtBanner">
+      🤝 মাস শেষের শর্টেজে Joya, Friends বা পরিচিত মুদির দোকান থেকে নেওয়া ধার/বাকি এখানে আলাদা রাখো। শোধ করলে “পরিশোধ / শোধ করা” সিলেক্ট করে অ্যামাউন্ট বসালেই বকেয়া কমে যাবে।
+    </div>
+
+    <div id="debtPersonCards" class="person-summary-grid" style="display:none;">
+      <div class="p-card">
+        <span class="p-name">Joya</span>
+        <span class="p-amt" id="dueJoya">0৳</span>
+      </div>
+      <div class="p-card">
+        <span class="p-name">Friends</span>
+        <span class="p-amt" id="dueFrds">0৳</span>
+      </div>
+      <div class="p-card">
+        <span class="p-name">মুদির দোকান</span>
+        <span class="p-amt" id="dueMudir">0৳</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="type-row">
+        <button type="button" class="type-btn active-exp" id="btnExp" onclick="setType('expense')">➖ খরচ (Expense)</button>
+        <button type="button" class="type-btn" id="btnInc" onclick="setType('income')">➕ আয় / পাওয়া (In)</button>
+      </div>
+
+      <div class="form-grid">
+        <input type="number" id="amtInput" class="field" placeholder="টাকার পরিমাণ (৳)" min="1" />
+        <select id="catInput" class="field"></select>
+      </div>
+
+      <div class="form-grid">
+        <input type="text" id="noteInput" class="field" placeholder="নোট (যেমন: মার ওষুধ / বোন / রবি কিস্তি)" />
+        <input type="date" id="dateInput" class="field" />
+      </div>
+
+      <button type="button" class="submit-btn" id="saveBtn" onclick="addEntry()">খরচ যোগ করুন</button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="pill active" data-f="all" onclick="setFilter('all', this)">এই সেকশনের সব</button>
+      <button class="pill" data-f="income" id="pillInc" onclick="setFilter('income', this)">শুধু আয়/পাওয়া</button>
+      <button class="pill" data-f="expense" id="pillExp" onclick="setFilter('expense', this)">শুধু খরচ</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <input type="text" id="searchBox" class="field" placeholder="🔍 খাত বা নোট দিয়ে খুঁজুন..." oninput="renderList()" />
+    </div>
+
+    <div class="tx-list" id="txList"></div>
+
+    <div class="card">
+      <p class="sec-title" id="catTitle">আমার খরচের খাতসমূহ:</p>
+      <div class="cat-grid" id="catSummary"></div>
+    </div>
+
+    <div class="card">
+      <p class="sec-title">Backup & Restore (সব ফান্ড ও ধার/বাকি একসাথে)</p>
+      <div class="btn-row">
+        <button type="button" class="btn-main" onclick="copyBackup()">📋 Copy Backup</button>
+        <button type="button" class="btn-sec" onclick="copySummary()">📄 Copy Report</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <input type="text" id="restoreInput" class="field" style="padding:8px; font-size:0.78rem;" placeholder="ব্যাকআপ কোড পেস্ট করুন..." />
+        <button type="button" class="btn-main" style="flex:0 0 auto; background:#16a34a;" onclick="restoreData()">Restore</button>
+      </div>
+      <p class="msg" id="statusMsg"></p>
+    </div>
+
+    <div class="footer">
+      <button type="button" class="reset-btn" onclick="clearAll()">সব মুছুন</button>
+      <span style="font-size:0.74rem; color:#64748b; font-weight:700;">Prepared by ESHAN</span>
+    </div>
+  </div>
+
+  <div class="undo-toast" id="bkashUndoBar">
+    <span>✔ ২,৫০০৳ বিকাশ সেভিংস যোগ হয়েছে</span>
+    <button type="button" class="undo-btn" onclick="undoBkashSave()">Undo</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "eshan_dual_money_tracker_v4";
+
+    const walletCategories = {
+      mine: {
+        expense: [
+          "বিকাশ সেভিংস (২,৫০০৳)",
+          "রিচার্জ / ইন্টারনেট",
+          "যাতায়াত",
+          "ওষুধ",
+          "বাজার",
+          "বোন",
+          "মা",
+          "বাবার হয়ে কিস্তি দেওয়া",
+          "অন্যান্য নিজস্ব খরচ"
+        ],
+        income: [
+          "টিউশন বেতন",
+          "অন্যান্য নিজস্ব আয়"
+        ]
+      },
+      dad: {
+        expense: [
+          "কিস্তি (রবি/বুধ)",
+          "বাজার",
+          "ওষুধ",
+          "পরিবারের খরচ",
+          "অন্যান্য পারিবারিক"
+        ],
+        income: [
+          "বাবার পাঠানো টাকা",
+          "অন্যান্য ফান্ড"
+        ]
+      },
+      debt: {
+        income: [
+          "Joya থেকে ধার",
+          "Friends থেকে ধার",
+          "মুদির দোকানে বাকি"
+        ],
+        expense: [
+          "Joya শোধ করা",
+          "Friends শোধ করা",
+          "মুদির দোকানে পরিশোধ"
+        ]
+      }
+    };
+
+    let activeWallet = "mine";
+    let activeType = "expense";
+    let activeFilter = "all";
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let lastBkashEntryId = null;
+    let bkashUndoTimer = null;
+
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("dateInput").value = today;
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function quickBkashSave() {
+      const currentMonth = today.slice(0, 7);
+      const alreadyAdded = entries.some(
+        e => e.wallet === "mine" &&
+             e.type === "expense" &&
+             e.category.includes("বিকাশ সেভিংস") &&
+             e.date.startsWith(currentMonth)
+      );
+
+      if (alreadyAdded) {
+        alert("এই মাসে already জমা হয়ে গেছে!");
+        return;
+      }
+
+      if (!confirm("এই মাসের ২,৫০০৳ বিকাশ সেভিংস যোগ করবো?")) {
+        return;
+      }
+
+      const newId = Date.now();
+      entries.unshift({
+        id: newId,
+        wallet: "mine",
+        type: "expense",
+        amount: 2500,
+        category: "বিকাশ সেভিংস (২,৫০০৳)",
+        note: "মাসিক বিকাশ সেভিংস",
+        date: today
+      });
+
+      persist();
+      if (activeWallet !== "mine") switchWallet("mine");
+      else renderAll();
+
+      lastBkashEntryId = newId;
+      const undoBar = document.getElementById("bkashUndoBar");
+      undoBar.style.display = "flex";
+
+      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
+      bkashUndoTimer = setTimeout(() => {
+        undoBar.style.display = "none";
+        lastBkashEntryId = null;
+      }, 5000);
+    }
+
+    function undoBkashSave() {
+      if (!lastBkashEntryId) return;
+
+      entries = entries.filter(e => e.id !== lastBkashEntryId);
+      persist();
+      renderAll();
+
+      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
+      document.getElementById("bkashUndoBar").style.display = "none";
+      lastBkashEntryId = null;
+    }
+
+    function switchWallet(w) {
+      activeWallet = w;
+      const tabMine = document.getElementById("tabMine");
+      const tabDad = document.getElementById("tabDad");
+      const tabDebt = document.getElementById("tabDebt");
+      const kistiBanner = document.getElementById("kistiBanner");
+      const debtBanner = document.getElementById("debtBanner");
+      const debtPersonCards = document.getElementById("debtPersonCards");
+      const catTitle = document.getElementById("catTitle");
+      const pillInc = document.getElementById("pillInc");
+      const pillExp = document.getElementById("pillExp");
+
+      tabMine.className = "w-tab" + (w === "mine" ? " active-mine" : "");
+      tabDad.className = "w-tab" + (w === "dad" ? " active-dad" : "");
+      tabDebt.className = "w-tab" + (w === "debt" ? " active-debt" : "");
+
+      kistiBanner.style.display = w === "dad" ? "block" : "none";
+      debtBanner.style.display = w === "debt" ? "block" : "none";
+      debtPersonCards.style.display = w === "debt" ? "grid" : "none";
+
+      if (w === "mine") {
+        catTitle.textContent = "আমার খরচের খাতসমূহ:";
+        pillInc.textContent = "শুধু আয়";
+        pillExp.textContent = "শুধু খরচ";
+        setType("expense");
+      } else if (w === "dad") {
+        catTitle.textContent = "বাবার টাকার খরচের খাতসমূহ:";
+        pillInc.textContent = "শুধু পাওয়া";
+        pillExp.textContent = "শুধু খরচ";
+        setType("expense");
+      } else {
+        catTitle.textContent = "পরিশোধকৃত ধার/বাকির হিসাব:";
+        pillInc.textContent = "নেওয়া ধার/বাকি";
+        pillExp.textContent = "শোধ করা";
+        setType("income");
+      }
+
+      renderAll();
+    }
+
+    function setType(t) {
+      activeType = t;
+      const btnExp = document.getElementById("btnExp");
+      const btnInc = document.getElementById("btnInc");
+      const saveBtn = document.getElementById("saveBtn");
+
+      if (activeWallet === "debt") {
+        btnInc.textContent = "➕ ধার / বাকি নেওয়া";
+        btnExp.textContent = "➖ পরিশোধ / শোধ করা";
+        if (t === "income") {
+          btnInc.className = "type-btn active-inc";
+          btnExp.className = "type-btn";
+          saveBtn.textContent = "ধার / বাকি যোগ করুন";
+          saveBtn.style.background = "#16a34a";
+        } else {
+          btnExp.className = "type-btn active-exp";
+          btnInc.className = "type-btn";
+          saveBtn.textContent = "পরিশোধ এন্ট্রি করুন";
+          saveBtn.style.background = "#dc2626";
+        }
+      } else {
+        btnInc.textContent = "➕ আয় / পাওয়া (In)";
+        btnExp.textContent = "➖ খরচ (Expense)";
+        if (t === "expense") {
+          btnExp.className = "type-btn active-exp";
+          btnInc.className = "type-btn";
+          saveBtn.textContent = "খরচ যোগ করুন";
+          saveBtn.style.background = "#dc2626";
+        } else {
+          btnInc.className = "type-btn active-inc";
+          btnExp.className = "type-btn";
+          saveBtn.textContent = activeWallet === "dad" ? "পাওয়া টাকা যোগ করুন" : "আয় যোগ করুন";
+          saveBtn.style.background = "#16a34a";
+        }
+      }
+
+      refreshCategoryDropdown();
+    }
+
+    function refreshCategoryDropdown() {
+      const sel = document.getElementById("catInput");
+      const list = walletCategories[activeWallet][activeType];
+      sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function addEntry() {
+      const amt = parseFloat(document.getElementById("amtInput").value);
+      const cat = document.getElementById("catInput").value;
+      const note = document.getElementById("noteInput").value.trim();
+      const date = document.getElementById("dateInput").value || today;
+
+      if (isNaN(amt) || amt <= 0) {
+        alert("সঠিক টাকার পরিমাণ লিখুন!");
+        return;
+      }
+
+      entries.unshift({
+        id: Date.now(),
+        wallet: activeWallet,
+        type: activeType,
+        amount: amt,
+        category: cat,
+        note: note,
+        date: date
+      });
+
+      persist();
+      document.getElementById("amtInput").value = "";
+      document.getElementById("noteInput").value = "";
+      renderAll();
+    }
+
+    function deleteEntry(id) {
+      if (confirm("এই হিসাবটি মুছে ফেলতে চান?")) {
+        entries = entries.filter(e => e.id !== id);
+        persist();
+        renderAll();
+      }
+    }
+
+    function setFilter(f, el) {
+      activeFilter = f;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      renderList();
+    }
+
+    function calcDebts() {
+      let joya = 0, frds = 0, mudir = 0;
+      entries.forEach(e => {
+        if (e.wallet !== "debt") return;
+        const delta = e.type === "income" ? e.amount : -e.amount;
+        if (e.category.includes("Joya")) joya += delta;
+        else if (e.category.includes("Friends")) frds += delta;
+        else if (e.category.includes("মুদির")) mudir += delta;
+      });
+      return {
+        joya: Math.max(0, joya),
+        frds: Math.max(0, frds),
+        mudir: Math.max(0, mudir),
+        total: Math.max(0, joya) + Math.max(0, frds) + Math.max(0, mudir)
+      };
+    }
+
+    function updateSummary() {
+      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0;
+      let bkashThisMonth = 0;
+      const currentMonth = today.slice(0, 7);
+
+      entries.forEach(e => {
+        if (e.wallet === "mine") {
+          if (e.type === "income") myInc += e.amount;
+          else {
+            myExp += e.amount;
+            if (e.category.includes("বিকাশ সেভিংস") && e.date.startsWith(currentMonth)) {
+              bkashThisMonth += e.amount;
+            }
+          }
+        } else if (e.wallet === "dad") {
+          if (e.type === "income") dadInc += e.amount;
+          else dadExp += e.amount;
+        }
+      });
+
+      document.getElementById("myBal").textContent = (myInc - myExp).toLocaleString("en-IN") + "৳";
+      document.getElementById("myIncTxt").textContent = "আয়: " + myInc.toLocaleString("en-IN") + "৳";
+      document.getElementById("myExpTxt").textContent = "খরচ: " + myExp.toLocaleString("en-IN") + "৳";
+
+      document.getElementById("dadBal").textContent = (dadInc - dadExp).toLocaleString("en-IN") + "৳";
+      document.getElementById("dadIncTxt").textContent = "পাওয়া: " + dadInc.toLocaleString("en-IN") + "৳";
+      document.getElementById("dadExpTxt").textContent = "খরচ: " + dadExp.toLocaleString("en-IN") + "৳";
+
+      const debts = calcDebts();
+      document.getElementById("totalDebtDue").textContent = debts.total.toLocaleString("en-IN") + "৳";
+      document.getElementById("debtBreakdownShort").textContent =
+        `Joya: ${debts.joya.toLocaleString("en-IN")}৳ • Frds: ${debts.frds.toLocaleString("en-IN")}৳ • মুদি: ${debts.mudir.toLocaleString("en-IN")}৳`;
+
+      document.getElementById("dueJoya").textContent = debts.joya.toLocaleString("en-IN") + "৳";
+      document.getElementById("dueFrds").textContent = debts.frds.toLocaleString("en-IN") + "৳";
+      document.getElementById("dueMudir").textContent = debts.mudir.toLocaleString("en-IN") + "৳";
+
+      const bkStatus = document.getElementById("bkashMonthStatus");
+      bkStatus.textContent = `এই মাসে জমা: ${bkashThisMonth.toLocaleString("en-IN")} / 2,500৳` + (bkashThisMonth >= 2500 ? " ✔ পূর্ণ" : "");
+
+      const expCats = walletCategories[activeWallet].expense;
+      const totals = {};
+      expCats.forEach(c => totals[c] = 0);
+
+      entries.forEach(e => {
+        if (e.wallet === activeWallet && e.type === "expense") {
+          totals[e.category] = (totals[e.category] || 0) + e.amount;
+        }
+      });
+
+      document.getElementById("catSummary").innerHTML = Object.entries(totals)
+        .map(([c, v]) => `
+          <div class="cat-box">
+            <span>${c.replace(" (২,৫০০৳)", "")}</span>
+            <span>${v.toLocaleString("en-IN")}৳</span>
+          </div>
+        `).join("");
+    }
+
+    function renderList() {
+      const box = document.getElementById("txList");
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const filtered = entries.filter(e => {
+        if (e.wallet !== activeWallet) return false;
+        if (activeFilter !== "all" && e.type !== activeFilter) return false;
+        if (q) {
+          const mCat = e.category.toLowerCase().includes(q);
+          const mNote = (e.note || "").toLowerCase().includes(q);
+          if (!mCat && !mNote) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="empty">এই সেকশনে এখনো কোনো এন্ট্রি নেই।</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(e => {
+        const isInc = e.type === "income";
+        const sign = activeWallet === "debt"
+          ? (isInc ? "ধার +" : "শোধ -")
+          : (isInc ? "+" : "-");
+        return `
+          <div class="tx-item">
+            <div>
+              <span class="tx-title">${isInc ? "🟢" : "🔴"} ${e.category}</span>
+              <span class="tx-sub">${e.date}${e.note ? " • " + e.note : ""}</span>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amt ${isInc ? "inc" : "exp"}">${sign}${e.amount.toLocaleString("en-IN")}৳</span>
+              <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyBackup() {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(entries))));
+      document.getElementById("restoreInput").value = encoded;
+      const msg = document.getElementById("statusMsg");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(encoded).then(() => {
+          msg.style.color = "#15803d";
+          msg.textContent = "✔ ব্যাকআপ কোড কপি হয়েছে!";
+        });
+      }
+    }
+
+    function restoreData() {
+      const raw = document.getElementById("restoreInput").value.trim();
+      const msg = document.getElementById("statusMsg");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!Array.isArray(parsed)) throw new Error();
+        entries = parsed;
+        persist();
+        renderAll();
+        msg.style.color = "#15803d";
+        msg.textContent = "✔ হিসাব সফলভাবে রিস্টোর হয়েছে!";
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "❌ কোডটি সঠিক নয়!";
+      }
+    }
+
+    function copySummary() {
+      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0;
+      entries.forEach(e => {
+        if (e.wallet === "mine") e.type === "income" ? myInc += e.amount : myExp += e.amount;
+        else if (e.wallet === "dad") e.type === "income" ? dadInc += e.amount : dadExp += e.amount;
+      });
+      const debts = calcDebts();
+      const text = [
+        "📊 Dual Fund & Debt Summary (ESHAN)",
+        `💼 আমার টাকা: আয় ${myInc}৳ | খরচ ${myExp}৳ | ব্যালেন্স ${myInc - myExp}৳`,
+        `🏦 বাবার টাকা: পাওয়া ${dadInc}৳ | খরচ ${dadExp}৳ | ব্যালেন্স ${dadInc - dadExp}৳`,
+        `🤝 বকেয়া ধার/বাকি: মোট ${debts.total}৳ (Joya: ${debts.joya}৳, Frds: ${debts.frds}৳, মুদি: ${debts.mudir}৳)`
+      ].join("\n");
+      const msg = document.getElementById("statusMsg");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          msg.style.color = "#15803d";
+          msg.textContent = "✔ সামারি রিপোর্ট কপি হয়েছে!";
+        });
+      }
+    }
+
+    function clearAll() {
+      if (entries.length === 0) return;
+      if (confirm("সব আয়-খরচ ও ধার/বাকির হিসাব মুছে ফেলতে চান?")) {
+        entries = [];
+        persist();
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      updateSummary();
+      renderList();
+    }
+
+    switchWallet("mine");
+  </script>
+</body>
+</html>
