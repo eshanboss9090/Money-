@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>শতদল সংঘ - দুর্গা পূজা ফান্ড</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
+  body{background:#FFF6E9;color:#2b1a0a;padding-bottom:90px}
+  .top{background:linear-gradient(135deg,#8B0000,#C21807 55%,#FF6B00);color:#fff;padding:22px 16px 30px;border-radius:0 0 28px 28px;text-align:center;box-shadow:0 10px 30px rgba(139,0,0,.35)}
+  .top small{background:#FFD700;color:#7a0000;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px}
+  .top h1{font-size:34px;margin-top:10px}
+  .top p{opacity:.95;font-size:14px;margin-top:4px}
+  .wrap{max-width:480px;margin:-16px auto 0;padding:0 14px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.08);border:1px solid #FFE8B0}
+  .card b{font-size:12px;color:#888}.card h2{font-size:24px;margin-top:2px}
+  .section{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(0,0,0,.07);border:1px solid #FFE8B0}
+  .section h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .section h3 span{font-size:12px;background:#FFF0C2;padding:3px 9px;border-radius:20px}
+  input,select{width:100%;padding:12px;border:1.5px solid #FFE0A0;border-radius:12px;background:#FFFBF0;font-size:15px;outline:none;margin-bottom:10px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  button{border:none;cursor:pointer;font-weight:700;border-radius:12px;padding:12px;font-size:15px}
+  .btn-main{width:100%;background:linear-gradient(90deg,#C21807,#FF6B00);color:#fff}
+  .btn-green{width:100%;background:#0a7a42;color:#fff;margin-top:8px}
+  .btn-outline{width:100%;background:#FFF0C2;color:#7a0000;margin-top:8px;border:1px dashed #FF6B00}
+  .member{border:1.5px solid #FFE8B0;border-radius:16px;padding:12px;margin-bottom:10px;background:linear-gradient(180deg,#fff,#FFFBF0)}
+  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px}
+  .pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#E8F9EF;color:#0a7a42;font-weight:700}
+  .months{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .m{flex:1;min-width:70px;text-align:center;background:#fff;border:1px solid #FFE8B0;border-radius:10px;padding:6px 2px}
+  .m small{display:block;font-size:11px;color:#888}.m b{font-size:13px}.m.zero{opacity:.55}.m.zero b{color:#c21807}
+  .exp-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #FFE0A0;font-size:14px}
+  .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -5px 20px rgba(0,0,0,.1);padding:8px;z-index:99}
+  .tabs button{flex:1;background:transparent;color:#888;padding:10px 2px;font-size:12px}
+  .tabs button.active{background:#FFF0C2;color:#C21807}
+  .hidden{display:none}
+  .backup-box{background:#FFF8E1;border:1px dashed #FFB300;border-radius:12px;padding:10px;font-size:12px;word-break:break-all;margin-top:10px}
+  .report-box{background:#FFFBF0;border:1px solid #FFE8B0;border-radius:16px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6}
+  .report-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #FFE0A0}
+  .del{color:#c21807;background:none;padding:4px 8px;font-size:12px}
+  @media print{ .tabs,.top,.no-print{display:none!important} body{padding:0} }
+</style>
+</head>
+<body>
+<div class="top"><small>✦ দুর্গা পূজা • মাইক্রো ফান্ডিং ✦</small><h1>শতদল সংঘ</h1><p>সবাই মিলে, একটু একটু করে — মায়ের পূজার জন্য</p></div>
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><b>মোট জমা</b><h2 id="totalJoma">৳ ০</h2></div>
+    <div class="card"><b>মোট খরচ</b><h2 id="totalKhoroch">৳ ০</h2></div>
+    <div class="card"><b>হাতে আছে</b><h2 id="hateAche">৳ ০</h2></div>
+    <div class="card"><b>মোট সদস্য</b><h2 id="totalMember">০ জন</h2></div>
+  </div>
+
+  <div id="tab-home">
+    <div class="section"><h3>💰 টাকা জমা দাও <span>যতবার ইচ্ছা</span></h3><select id="selMember"></select><div class="row"><select id="selMonth"></select><input id="inpAmount" type="number" placeholder="কত টাকা? যেমন ৫০০"></div><button class="btn-main" onclick="addDeposit()">+ জমা যোগ করো</button></div>
+    <div class="section"><h3>👥 সদস্যরা <span id="memberCount"></span></h3><div id="memberList"></div></div>
+    <div class="section"><h3>➕ নতুন সদস্য</h3><input id="newName" placeholder="নাম লিখো"><input id="newMobile" placeholder="মোবাইল নম্বর"><button class="btn-green" onclick="addMember()">সদস্য যোগ করো</button></div>
+  </div>
+
+  <div id="tab-khoroch" class="hidden">
+    <div class="section"><h3>🛍️ খরচ যোগ করো</h3><input id="expTitle" placeholder="কিসের খরচ?"><input id="expAmount" type="number" placeholder="কত টাকা?"><button class="btn-main" onclick="addExpense()">খরচ যোগ করো</button></div>
+    <div class="section"><h3>📋 খরচের তালিকা</h3><div id="expList"></div></div>
+  </div>
+
+  <div id="tab-report" class="hidden">
+    <div class="section no-print"><h3>📊 মাসের রিপোর্ট</h3><select id="reportMonth"></select><button class="btn-main" onclick="makeReport()">রিপোর্ট দেখো</button></div>
+    <div class="section"><h3>📄 রিপোর্ট <span id="reportTitle">এই মাস</span></h3><div id="reportBox" class="report-box">এখনো রিপোর্ট বানানো হয় নাই। উপরে মাস সিলেক্ট করে রিপোর্ট দেখো।</div>
+      <div id="reportList"></div>
+      <div class="no-print"><button class="btn-green" onclick="shareWhatsApp()">📲 WhatsApp এ পাঠাও</button><button class="btn-outline" onclick="window.print()">🖨️ প্রিন্ট / PDF করো</button></div>
+    </div>
+    <div class="section"><h3>🏆 সারা বছরের সেরা</h3><div id="yearList"></div></div>
+  </div>
+
+  <div id="tab-backup" class="hidden">
+    <div class="section"><h3>💾 ব্যাকআপ ও রিস্টোর</h3><p style="font-size:13px;color:#666;margin-bottom:10px">কোডটা কপি করে রেখে দাও। ফোন হারালেও সব ফিরে পাবে।</p><button class="btn-main" onclick="makeBackup()">ব্যাকআপ কোড বানাও</button><div id="backupOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyBackup()">কোড কপি করো</button><hr style="margin:14px 0;border:none;border-top:1px dashed #ddd"><input id="restoreInput" placeholder="আগের ব্যাকআপ কোড পেস্ট করো"><button class="btn-green" onclick="restoreBackup()">রিস্টোর করো</button></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button id="tb-home" class="active" onclick="showTab('home')">🏠 হোম</button>
+  <button id="tb-khoroch" onclick="showTab('khoroch')">🛍️ খরচ</button>
+  <button id="tb-report" onclick="showTab('report')">📊 রিপোর্ট</button>
+  <button id="tb-backup" onclick="showTab('backup')">💾 ব্যাকআপ</button>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('shatadal_v1') || '{"members":[],"expenses":[]}');
+const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const bn = n => Number(n||0).toLocaleString('bn-BD');
+let lastReportText = "";
+function save(){ localStorage.setItem('shatadal_v1', JSON.stringify(data)); render(); }
+function showTab(t){ ['home','khoroch','report','backup'].forEach(x=>{ document.getElementById('tab-'+x).classList.toggle('hidden', x!==t); document.getElementById('tb-'+x).classList.toggle('active', x===t); }); }
+function addMember(){ let n=document.getElementById('newName').value.trim(), m=document.getElementById('newMobile').value.trim(); if(!n) return alert('নাম দাও ভাই!'); data.members.push({id:Date.now(), name:n, mobile:m, deposits:[]}); document.getElementById('newName').value=''; document.getElementById('newMobile').value=''; save(); alert(n+' যোগ হয়ে গেছে!'); }
+function addDeposit(){ let mid=document.getElementById('selMember').value, mon=document.getElementById('selMonth').value, amt=parseFloat(document.getElementById('inpAmount').value); if(!mid) return alert('আগে সদস্য যোগ করো!'); if(!amt) return alert('টাকার পরিমাণ দাও!'); let mem=data.members.find(x=>x.id==mid); mem.deposits.push({month:mon, amount:amt, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('inpAmount').value=''; save(); alert(mem.name+' এর '+mon+' মাসে ৳'+bn(amt)+' যোগ হলো!'); }
+function addExpense(){ let t=document.getElementById('expTitle').value.trim(), a=parseFloat(document.getElementById('expAmount').value); if(!t||!a) return alert('নাম আর টাকা দুইটাই দাও'); data.expenses.push({title:t, amount:a, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; save(); }
+function deleteMember(id){ if(!confirm('মুছবে?')) return; data.members=data.members.filter(x=>x.id!==id); save(); }
+function makeReport(){
+  let mon=document.getElementById('reportMonth').value;
+  let totalMonth=0; let lines=[];
+  data.members.forEach(m=>{ let s=m.deposits.filter(d=>d.month===mon).reduce((a,d)=>a+d.amount,0); totalMonth+=s; lines.push({name:m.name, amt:s}); });
+  let totalJoma=0; data.members.forEach(m=>m.deposits.forEach(d=>totalJoma+=d.amount));
+  let totalKhoroch=data.expenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('reportTitle').innerText=mon;
+  let txt=`🙏 শতদল সংঘ - ${mon} মাসের রিপোর্ট\n━━━━━━━━━━━━\nমোট জমা (এই মাসে): ৳${bn(totalMonth)}\nমোট জমা (সব মিলিয়ে): ৳${bn(totalJoma)}\nমোট খরচ: ৳${bn(totalKhoroch)}\nহাতে আছে: ৳${bn(totalJoma-totalKhoroch)}\n━━━━━━━━━━━━\nকে কত দিলো:\n`;
+  lines.forEach(l=>{ txt+=`${l.amt>0?'✅':'❌'} ${l.name} - ৳${bn(l.amt)}${l.amt===0?' (দেয় নাই)':''}\n`; });
+  txt+=`\n❤️ শতদল সংঘ`;
+  lastReportText=txt;
+  document.getElementById('reportBox').innerText=txt;
+  document.getElementById('reportList').innerHTML=lines.map(l=>`<div class="report-row"><span>${l.amt>0?'✅':'❌'} ${l.name}</span><b style="color:${l.amt>0?'#0a7a42':'#c21807'}">৳${bn(l.amt)}</b></div>`).join('');
+}
+function shareWhatsApp(){ if(!lastReportText) return alert('আগে রিপোর্ট বানাও!'); window.open('https://wa.me/?text='+encodeURIComponent(lastReportText),'_blank'); }
+function render(){
+  let sel=document.getElementById('selMember'); sel.innerHTML=data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('') || '<option value="">কোনো সদস্য নাই</option>';
+  let cur=new Date().getMonth();
+  let sm=document.getElementById('selMonth'); sm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join('');
+  let rm=document.getElementById('reportMonth'); rm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join('');
+  let totalJoma=0; data.members.forEach(m=> m.deposits.forEach(d=> totalJoma+=d.amount));
+  let totalKhoroch=data.expenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('totalJoma').innerText='৳ '+bn(totalJoma);
+  document.getElementById('totalKhoroch').innerText='৳ '+bn(totalKhoroch);
+  document.getElementById('hateAche').innerText='৳ '+bn(totalJoma-totalKhoroch);
+  document.getElementById('totalMember').innerText=bn(data.members.length)+' জন';
+  document.getElementById('memberCount').innerText=data.members.length+' জন';
+  let list=document.getElementById('memberList');
+  list.innerHTML=!data.members.length?'<p style="text-align:center;color:#999">এখনো কেউ নাই।</p>':data.members.map(m=>{
+    let total=m.deposits.reduce((s,d)=>s+d.amount,0);
+    let monthHtml=months.map(mo=>{ let sum=m.deposits.filter(d=>d.month===mo).reduce((s,d)=>s+d.amount,0); return `<div class="m ${sum===0?'zero':''}"><small>${mo}</small><b>৳${bn(sum)}</b></div>`; }).join('');
+    return `<div class="member"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.name.charAt(0)}</div><div><h4>${m.name}</h4><p>📞 ${m.mobile||'নম্বর নাই'} • মোট: ৳${bn(total)}</p></div></div><div><span class="pill">৳${bn(total)}</span><br><button class="del" onclick="deleteMember(${m.id})">মুছো</button></div></div><div class="months">${monthHtml}</div></div>`;
+  }).join('');
+  let el=document.getElementById('expList'); el.innerHTML=!data.expenses.length?'<p style="color:#999;text-align:center">কোনো খরচ নাই</p>':data.expenses.map(e=>`<div class="exp-item"><div><b>${e.title}</b><small>${e.date}</small></div><b style="color:#c21807">- ৳${bn(e.amount)}</b></div>`).reverse().join('');
+  let year=data.members.map(m=>({name:m.name, total:m.deposits.reduce((s,d)=>s+d.amount,0)})).sort((a,b)=>b.total-a.total);
+  document.getElementById('yearList').innerHTML=!year.length?'<p style="color:#999">কেউ নাই</p>':year.map((y,i)=>`<div class="report-row"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'👤'} ${y.name}</span><b>৳${bn(y.total)}</b></div>`).join('');
+}
+function makeBackup(){ let code=btoa(unescape(encodeURIComponent(JSON.stringify(data)))); let box=document.getElementById('backupOut'); box.classList.remove('hidden'); box.innerText=code; }
+function copyBackup(){ let t=document.getElementById('backupOut').innerText; if(!t) return alert('আগে ব্যাকআপ কোড বানাও'); navigator.clipboard.writeText(t); alert('কপি হয়ে গেছে!'); }
+function restoreBackup(){ try{ let code=document.getElementById('restoreInput').value.trim(); data=JSON.parse(decodeURIComponent(escape(atob(code)))); save(); alert('সব ফিরে আসছে!'); }catch(e){ alert('কোডটা ভুল!'); } }
+render();
+</script>
+</body>
+  </html>
