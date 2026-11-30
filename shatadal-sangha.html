@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>শতদল সংঘ - দুর্গা পূজা ফান্ড</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
@@ -53,7 +55,8 @@
 </head>
 <body>
 <div class="top"><small>✦ দুর্গা পূজা • মাইক্রো ফান্ডিং ✦</small><h1>শতদল সংঘ</h1><p>সবাই মিলে, একটু একটু করে — মায়ের পূজার জন্য</p>
-<div id="viewBadge" class="hidden"><span class="view-badge">👀 শুধু দেখার মোড - তুমি চেঞ্জ করতে পারবে না</span></div>
+<div id="viewBadge" class="hidden"><span class="view-badge">👀 শুধু দেখার মোড</span></div>
+<div id="status" style="margin-top:8px;font-size:12px;background:rgba(0,0,0,.25);display:inline-block;padding:4px 10px;border-radius:20px">⏳ Firebase কানেক্ট হচ্ছে...</div>
 <div class="year-bar"><button onclick="changeYear(-1)">‹</button><div><b id="yearLabel">২০২৬</b><br><small style="font-size:11px;opacity:.9">সাল পরিবর্তন করো</small></div><button onclick="changeYear(1)">›</button></div>
 </div>
 <div class="wrap">
@@ -63,105 +66,133 @@
     <div class="card"><b>হাতে আছে</b><h2 id="hateAche">৳ ০</h2></div>
     <div class="card"><b>মোট সদস্য</b><h2 id="totalMember">০ জন</h2></div>
   </div>
-
   <div id="tab-home">
     <div class="section admin-only"><h3>💰 টাকা জমা দাও <span id="depositYearLabel"></span></h3><select id="selMember"></select><div class="row"><select id="selMonth"></select><input id="inpAmount" type="number" placeholder="কত টাকা?"></div><button class="btn-main" onclick="addDeposit()">+ জমা যোগ করো</button><p style="font-size:12px;color:#888;margin-top:8px;text-align:center">এই টাকাটা <b id="depositHint"></b> তে জমা হবে</p></div>
     <div class="section"><h3>👥 সদস্যরা - <span id="memberYear"></span> <span id="memberCount"></span></h3><div id="memberList"></div></div>
     <div class="section admin-only"><h3>➕ নতুন সদস্য</h3><input id="newName" placeholder="নাম লিখো"><input id="newMobile" placeholder="মোবাইল নম্বর"><button class="btn-green" onclick="addMember()">সদস্য যোগ করো</button></div>
-    <div class="section admin-only"><h3>👀 সবার জন্য শেয়ার</h3><p style="font-size:13px;color:#666;margin-bottom:10px">এই লিংকটা গ্রুপে দিলে সবাই শুধু দেখতে পারবে, চেঞ্জ করতে পারবে না।</p><button class="btn-view" onclick="makeViewLink()">👀 সবার জন্য View লিংক বানাও</button><div id="viewLinkOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyViewLink()">লিংক কপি করো</button></div>
+    <div class="section admin-only"><h3>👀 সবার জন্য শেয়ার</h3><button class="btn-view" onclick="makeViewLink()">👀 View লিংক বানাও</button><div id="viewLinkOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyViewLink()">লিংক কপি করো</button></div>
   </div>
-
   <div id="tab-khoroch" class="hidden">
     <div class="section admin-only"><h3>🛍️ খরচ যোগ করো</h3><input id="expTitle" placeholder="কিসের খরচ?"><input id="expAmount" type="number" placeholder="কত টাকা?"><button class="btn-main" onclick="addExpense()">খরচ যোগ করো</button></div>
     <div class="section"><h3>📋 খরচের তালিকা</h3><div id="expList"></div></div>
   </div>
-
   <div id="tab-report" class="hidden">
     <div class="section no-print"><h3>📊 মাসের রিপোর্ট</h3><div class="row"><select id="reportMonth"></select><select id="reportYear"></select></div><button class="btn-main" onclick="makeReport()">রিপোর্ট দেখো</button></div>
     <div class="section"><h3>📄 রিপোর্ট <span id="reportTitle">এই মাস</span></h3><div id="reportBox" class="report-box">এখনো রিপোর্ট বানানো হয় নাই।</div><div id="reportList"></div><div class="no-print"><button class="btn-green" onclick="shareWhatsApp()">📲 WhatsApp এ পাঠাও</button><button class="btn-outline" onclick="window.print()">🖨️ প্রিন্ট / PDF করো</button></div></div>
     <div class="section"><h3>🏆 <span id="yearBestTitle"></span> এর সেরা</h3><div id="yearList"></div></div>
   </div>
-
   <div id="tab-backup" class="hidden">
-    <div class="section admin-only"><h3>💾 ব্যাকআপ ও রিস্টোর</h3><p style="font-size:13px;color:#666;margin-bottom:10px">কোডটা কপি করে রেখে দাও।</p><button class="btn-main" onclick="makeBackup()">ব্যাকআপ কোড বানাও</button><div id="backupOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyBackup()">কোড কপি করো</button><hr style="margin:14px 0;border:none;border-top:1px dashed #ddd"><input id="restoreInput" placeholder="আগের ব্যাকআপ কোড পেস্ট করো"><button class="btn-green" onclick="restoreBackup()">রিস্টোর করো</button></div>
+    <div class="section admin-only"><h3>💾 ব্যাকআপ ও রিস্টোর</h3><button class="btn-main" onclick="makeBackup()">ব্যাকআপ কোড বানাও</button><div id="backupOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyBackup()">কোড কপি করো</button><hr style="margin:14px 0;border:none;border-top:1px dashed #ddd"><input id="restoreInput" placeholder="আগের ব্যাকআপ কোড পেস্ট করো"><button class="btn-green" onclick="restoreBackup()">রিস্টোর করো</button></div>
     <div class="section" style="text-align:center"><p style="font-size:22px">🙏</p><b>Idea & Developed by</b><h3 style="justify-content:center;color:#8B0000">Nripati Talukder Eshan</h3><p style="font-size:12px;color:#999">শতদল সংঘের জন্য ভালোবাসা দিয়ে বানানো</p></div>
   </div>
-
   <div class="footer"><div class="line"></div>❤️ শতদল সংঘ<br><b>Prepared by Nripati Talukder Eshan</b><br>Made with love for Maa Durga</div>
 </div>
-
 <div class="tabs">
   <button id="tb-home" class="active" onclick="showTab('home')">🏠 হোম</button>
   <button id="tb-khoroch" onclick="showTab('khoroch')">🛍️ খরচ</button>
   <button id="tb-report" onclick="showTab('report')">📊 রিপোর্ট</button>
   <button id="tb-backup" onclick="showTab('backup')">💾 ব্যাকআপ</button>
 </div>
-
 <script>
-// View Mode check - URL e #v= thakle view mode
-let isView = window.location.hash.includes('v=');
-let viewData = null;
-if(isView){
-  try{ let code = window.location.hash.split('v=')[1]; viewData = JSON.parse(decodeURIComponent(escape(atob(code)))); }catch(e){ isView=false; }
-}
-let data = viewData || JSON.parse(localStorage.getItem('shatadal_v2') || '{"members":[],"expenses":[]}');
-if(!isView && !localStorage.getItem('shatadal_v2') && localStorage.getItem('shatadal_v1')){
-  try{ let old=JSON.parse(localStorage.getItem('shatadal_v1')); old.members.forEach(m=>m.deposits.forEach(d=>{ if(!d.year) d.year=2026; })); data=old; }catch(e){}
-}
+const firebaseConfig = {
+  apiKey: "AIzaSyD5k6IpgYOZy-g6Ms2k96fzNpWGO58Rrq0",
+  authDomain: "shatadal-sangha.firebaseapp.com",
+  databaseURL: "https://shatadal-sangha-default-rtdb.firebaseio.com",
+  projectId: "shatadal-sangha",
+  storageBucket: "shatadal-sangha.firebasestorage.app",
+  messagingSenderId: "908126997649",
+  appId: "1:908126997649:web:3226a6e1c27936580c0330"
+};
+firebase.initializeApp(firebaseConfig);
+const dbRef = firebase.database().ref('shatadal_v2_data');
+let isView = window.location.hash.includes('view=1') || window.location.hash.includes('v=');
+let data = {members:[], expenses:[]};
+let firebaseReady = false;
+
+dbRef.on('value', (snap)=>{
+  let val = snap.val();
+  if(val){
+    if(!val.members) val.members=[];
+    if(!val.expenses) val.expenses=[];
+    data = val;
+  }
+  firebaseReady = true;
+  document.getElementById('status').innerText = '🟢 LIVE • Firebase Connected';
+  render();
+}, (err)=>{
+  document.getElementById('status').innerText = '🔴 Firebase Error: ' + err.message;
+  alert('Firebase Rules এ সমস্যা! Rules এ .read/.write true করে Publish দাও। Error: '+err.message);
+});
+
 let currentYear = new Date().getFullYear();
 const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 const bn = n => Number(n||0).toLocaleString('bn-BD');
-let lastReportText = "";
-let lastViewLink = "";
-function save(){ if(isView) return; localStorage.setItem('shatadal_v2', JSON.stringify(data)); render(); }
+let lastReportText = ""; let lastViewLink = "";
+function save(){
+  if(isView) return;
+  // Firebase এ সেভ, এরর হলে দেখাবে
+  dbRef.set(data).then(()=>{ console.log('Saved OK'); }).catch(e=>{ alert('সেভ হয় নাই! Rules ঠিক করো: '+e.message); });
+  // সাথে সাথে স্ক্রিনেও দেখাও, Firebase এর জন্য অপেক্ষা করো না
+  render();
+}
 function showTab(t){ ['home','khoroch','report','backup'].forEach(x=>{ document.getElementById('tab-'+x).classList.toggle('hidden', x!==t); document.getElementById('tb-'+x).classList.toggle('active', x===t); }); }
 function changeYear(d){ currentYear+=d; render(); }
-function addMember(){ if(isView) return; let n=document.getElementById('newName').value.trim(), m=document.getElementById('newMobile').value.trim(); if(!n) return alert('নাম দাও ভাই!'); data.members.push({id:Date.now(), name:n, mobile:m, deposits:[]}); document.getElementById('newName').value=''; document.getElementById('newMobile').value=''; save(); alert(n+' যোগ হয়ে গেছে!'); }
-function addDeposit(){ if(isView) return; let mid=document.getElementById('selMember').value, mon=document.getElementById('selMonth').value, amt=parseFloat(document.getElementById('inpAmount').value); if(!mid) return alert('আগে সদস্য যোগ করো!'); if(!amt) return alert('টাকার পরিমাণ দাও!'); let mem=data.members.find(x=>x.id==mid); mem.deposits.push({month:mon, year:currentYear, amount:amt, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('inpAmount').value=''; save(); alert(mem.name+' এর '+mon+' '+bn(currentYear)+' এ ৳'+bn(amt)+' যোগ হলো!'); }
-function addExpense(){ if(isView) return; let t=document.getElementById('expTitle').value.trim(), a=parseFloat(document.getElementById('expAmount').value); if(!t||!a) return alert('নাম আর টাকা দুইটাই দাও'); data.expenses.push({title:t, amount:a, year:currentYear, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; save(); }
-function deleteMember(id){ if(isView) return; if(!confirm('মুছবে?')) return; data.members=data.members.filter(x=>x.id!==id); save(); }
-function makeViewLink(){
-  let code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-  let base=window.location.origin + window.location.pathname;
-  lastViewLink=base+'#v='+code;
-  let box=document.getElementById('viewLinkOut'); box.classList.remove('hidden'); box.innerText=lastViewLink;
+function addMember(){
+  if(isView) return;
+  let n=document.getElementById('newName').value.trim(), m=document.getElementById('newMobile').value.trim();
+  if(!n) return alert('নাম দাও ভাই!');
+  if(!data.members) data.members=[];
+  data.members.push({id:Date.now(), name:n, mobile:m, deposits:[]});
+  document.getElementById('newName').value=''; document.getElementById('newMobile').value='';
+  save(); alert(n+' যোগ হয়ে গেছে!');
 }
-function copyViewLink(){ if(!lastViewLink) return alert('আগে লিংক বানাও'); navigator.clipboard.writeText(lastViewLink); alert('লিংক কপি হয়ে গেছে! গ্রুপে পাঠায় দাও'); }
+function addDeposit(){
+  if(isView) return;
+  let mid=document.getElementById('selMember').value, mon=document.getElementById('selMonth').value, amt=parseFloat(document.getElementById('inpAmount').value);
+  if(!mid) return alert('আগে সদস্য যোগ করো!');
+  if(!amt) return alert('টাকার পরিমাণ দাও!');
+  let mem=data.members.find(x=>String(x.id)===String(mid));
+  if(!mem) return alert('সদস্য পাওয়া যায় নাই, আবার চেষ্টা করো');
+  if(!mem.deposits) mem.deposits=[];
+  mem.deposits.push({month:mon, year:currentYear, amount:amt, date:new Date().toLocaleDateString('bn-BD')});
+  document.getElementById('inpAmount').value=''; save(); alert(mem.name+' এর '+mon+' এ ৳'+bn(amt)+' যোগ হলো!');
+}
+function addExpense(){ if(isView) return; let t=document.getElementById('expTitle').value.trim(), a=parseFloat(document.getElementById('expAmount').value); if(!t||!a) return alert('নাম আর টাকা দুইটাই দাও'); if(!data.expenses) data.expenses=[]; data.expenses.push({title:t, amount:a, year:currentYear, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; save(); }
+function deleteMember(id){ if(isView) return; if(!confirm('মুছবে?')) return; data.members=data.members.filter(x=>String(x.id)!==String(id)); save(); }
+function makeViewLink(){ let base=window.location.origin + window.location.pathname; lastViewLink=base+'#view=1'; let box=document.getElementById('viewLinkOut'); box.classList.remove('hidden'); box.innerText=lastViewLink; }
+function copyViewLink(){ if(!lastViewLink) return alert('আগে লিংক বানাও'); navigator.clipboard.writeText(lastViewLink); alert('লিংক কপি হয়ে গেছে!'); }
 function makeReport(){
   let mon=document.getElementById('reportMonth').value; let yr=parseInt(document.getElementById('reportYear').value);
   let totalMonth=0; let lines=[];
-  data.members.forEach(m=>{ let s=m.deposits.filter(d=>d.month===mon && (d.year||2026)==yr).reduce((a,d)=>a+d.amount,0); totalMonth+=s; lines.push({name:m.name, amt:s}); });
-  let totalJomaYear=0; data.members.forEach(m=>m.deposits.filter(d=>(d.year||2026)==yr).forEach(d=>totalJomaYear+=d.amount));
-  let totalJomaAll=0; data.members.forEach(m=>m.deposits.forEach(d=>totalJomaAll+=d.amount));
-  let totalKhoroch=data.expenses.reduce((s,e)=>s+e.amount,0);
+  data.members.forEach(m=>{ let s=(m.deposits||[]).filter(d=>d.month===mon && (d.year||2026)==yr).reduce((a,d)=>a+d.amount,0); totalMonth+=s; lines.push({name:m.name, amt:s}); });
+  let totalJomaYear=0; data.members.forEach(m=>(m.deposits||[]).filter(d=>(d.year||2026)==yr).forEach(d=>totalJomaYear+=d.amount));
+  let totalJomaAll=0; data.members.forEach(m=>(m.deposits||[]).forEach(d=>totalJomaAll+=d.amount));
+  let totalKhoroch=(data.expenses||[]).reduce((s,e)=>s+e.amount,0);
   document.getElementById('reportTitle').innerText=mon+' '+bn(yr);
-  let txt=`🙏 শতদল সংঘ - ${mon} ${bn(yr)} এর রিপোর্ট\n━━━━━━━━━━━━\nএই মাসে জমা: ৳${bn(totalMonth)}\n${bn(yr)} সালে মোট জমা: ৳${bn(totalJomaYear)}\nমোট জমা (সব মিলিয়ে): ৳${bn(totalJomaAll)}\nমোট খরচ: ৳${bn(totalKhoroch)}\nহাতে আছে: ৳${bn(totalJomaAll-totalKhoroch)}\n━━━━━━━━━━━━\nকে কত দিলো:\n`;
+  let txt=`🙏 শতদল সংঘ - ${mon} ${bn(yr)} এর রিপোর্ট\n━━━━━━━━━━━━\nএই মাসে জমা: ৳${bn(totalMonth)}\n${bn(yr)} সালে মোট জমা: ৳${bn(totalJomaYear)}\nমোট জমা: ৳${bn(totalJomaAll)}\nমোট খরচ: ৳${bn(totalKhoroch)}\nহাতে আছে: ৳${bn(totalJomaAll-totalKhoroch)}\n━━━━━━━━━━━━\nকে কত দিলো:\n`;
   lines.forEach(l=>{ txt+=`${l.amt>0?'✅':'❌'} ${l.name} - ৳${bn(l.amt)}${l.amt===0?' (দেয় নাই)':''}\n`; });
   txt+=`\n❤️ শতদল সংঘ\nPrepared by Nripati Talukder Eshan`;
-  lastReportText=txt;
-  document.getElementById('reportBox').innerText=txt;
+  lastReportText=txt; document.getElementById('reportBox').innerText=txt;
   document.getElementById('reportList').innerHTML=lines.map(l=>`<div class="report-row"><span>${l.amt>0?'✅':'❌'} ${l.name}</span><b style="color:${l.amt>0?'#0a7a42':'#c21807'}">৳${bn(l.amt)}</b></div>`).join('');
 }
 function shareWhatsApp(){ if(!lastReportText) return alert('আগে রিপোর্ট বানাও!'); window.open('https://wa.me/?text='+encodeURIComponent(lastReportText),'_blank'); }
 function render(){
-  if(isView){
-    document.getElementById('viewBadge').classList.remove('hidden');
-    document.querySelectorAll('.admin-only').forEach(e=>e.classList.add('hidden'));
-    document.getElementById('tb-backup').style.display='none';
-  }
+  if(isView){ document.getElementById('viewBadge').classList.remove('hidden'); document.querySelectorAll('.admin-only').forEach(e=>e.classList.add('hidden')); document.getElementById('tb-backup').style.display='none'; }
   document.getElementById('yearLabel').innerText=bn(currentYear);
   document.querySelectorAll('.yearTxt').forEach(e=>e.innerText=bn(currentYear));
-  document.getElementById('depositYearLabel').innerText=bn(currentYear);
+  let dh=document.getElementById('depositYearLabel'); if(dh) dh.innerText=bn(currentYear);
   document.getElementById('memberYear').innerText=bn(currentYear);
   document.getElementById('yearBestTitle').innerText=bn(currentYear);
-  let sel=document.getElementById('selMember'); sel.innerHTML=data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('') || '<option value="">কোনো সদস্য নাই</option>';
+  let sel=document.getElementById('selMember'); let oldSel=sel.value;
+  sel.innerHTML=data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('') || '<option value="">কোনো সদস্য নাই</option>';
+  if(oldSel) sel.value=oldSel;
   let cur=new Date().getMonth();
-  let sm=document.getElementById('selMonth'); sm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join('');
-  let rm=document.getElementById('reportMonth'); rm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join('');
-  let ry=document.getElementById('reportYear'); let years=[2024,2025,2026,2027,2028,2029,2030]; ry.innerHTML=years.map(y=>`<option value="${y}" ${y===currentYear?'selected':''}>${bn(y)}</option>`).join('');
-  let totalJomaYear=0; data.members.forEach(m=>m.deposits.filter(d=>(d.year||2026)==currentYear).forEach(d=>totalJomaYear+=d.amount));
-  let totalKhoroch=data.expenses.reduce((s,e)=>s+e.amount,0);
-  let totalJomaAll=0; data.members.forEach(m=>m.deposits.forEach(d=>totalJomaAll+=d.amount));
+  let sm=document.getElementById('selMonth'); if(!sm.dataset.done){ sm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join(''); sm.dataset.done='1'; }
+  let rm=document.getElementById('reportMonth'); if(!rm.dataset.done){ rm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join(''); rm.dataset.done='1'; }
+  let ry=document.getElementById('reportYear'); if(!ry.dataset.done){ let years=[2024,2025,2026,2027,2028,2029,2030]; ry.innerHTML=years.map(y=>`<option value="${y}" ${y===currentYear?'selected':''}>${bn(y)}</option>`).join(''); ry.dataset.done='1'; }
+  let totalJomaYear=0; data.members.forEach(m=>(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).forEach(d=>totalJomaYear+=d.amount));
+  let totalKhoroch=(data.expenses||[]).reduce((s,e)=>s+e.amount,0);
+  let totalJomaAll=0; data.members.forEach(m=>(m.deposits||[]).forEach(d=>totalJomaAll+=d.amount));
   document.getElementById('totalJoma').innerText='৳ '+bn(totalJomaYear);
   document.getElementById('totalKhoroch').innerText='৳ '+bn(totalKhoroch);
   document.getElementById('hateAche').innerText='৳ '+bn(totalJomaAll-totalKhoroch);
@@ -170,13 +201,13 @@ function render(){
   let selMon=document.getElementById('selMonth').value || months[cur];
   document.getElementById('depositHint').innerText=selMon+' '+bn(currentYear);
   let list=document.getElementById('memberList');
-  list.innerHTML=!data.members.length?'<p style="text-align:center;color:#999">এখনো কেউ নাই।</p>':data.members.map(m=>{
-    let totalYear=m.deposits.filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0);
-    let monthHtml=months.map(mo=>{ let sum=m.deposits.filter(d=>d.month===mo && (d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0); return `<div class="m ${sum===0?'zero':''}"><small>${mo}</small><b>৳${bn(sum)}</b></div>`; }).join('');
+  list.innerHTML=!data.members.length?'<p style="text-align:center;color:#999">এখনো কেউ নাই। নিচে সদস্য যোগ করো।</p>':data.members.map(m=>{
+    let totalYear=(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0);
+    let monthHtml=months.map(mo=>{ let sum=(m.deposits||[]).filter(d=>d.month===mo && (d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0); return `<div class="m ${sum===0?'zero':''}"><small>${mo}</small><b>৳${bn(sum)}</b></div>`; }).join('');
     return `<div class="member"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.name.charAt(0)}</div><div><h4>${m.name}</h4><p>📞 ${m.mobile||'নম্বর নাই'} • ${bn(currentYear)} তে মোট: ৳${bn(totalYear)}</p></div></div><div><span class="pill">৳${bn(totalYear)}</span>${isView?'':'<br><button class="del" onclick="deleteMember('+m.id+')">মুছো</button>'}</div></div><div class="months">${monthHtml}</div></div>`;
   }).join('');
-  let el=document.getElementById('expList'); el.innerHTML=!data.expenses.length?'<p style="color:#999;text-align:center">কোনো খরচ নাই</p>':data.expenses.map(e=>`<div class="exp-item"><div><b>${e.title}</b><small>${e.date} • ${bn(e.year||2026)}</small></div><b style="color:#c21807">- ৳${bn(e.amount)}</b></div>`).reverse().join('');
-  let yearData=data.members.map(m=>({name:m.name, total:m.deposits.filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0)})).sort((a,b)=>b.total-a.total);
+  let el=document.getElementById('expList'); el.innerHTML=!(data.expenses||[]).length?'<p style="color:#999;text-align:center">কোনো খরচ নাই</p>':data.expenses.map(e=>`<div class="exp-item"><div><b>${e.title}</b><br><small>${e.date} • ${bn(e.year||2026)}</small></div><b style="color:#c21807">- ৳${bn(e.amount)}</b></div>`).reverse().join('');
+  let yearData=data.members.map(m=>({name:m.name, total:(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0)})).sort((a,b)=>b.total-a.total);
   document.getElementById('yearList').innerHTML=!yearData.length?'<p style="color:#999">কেউ নাই</p>':yearData.map((y,i)=>`<div class="report-row"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'👤'} ${y.name}</span><b>৳${bn(y.total)}</b></div>`).join('');
 }
 function makeBackup(){ if(isView) return; let code=btoa(unescape(encodeURIComponent(JSON.stringify(data)))); let box=document.getElementById('backupOut'); box.classList.remove('hidden'); box.innerText=code; }
