@@ -299,16 +299,20 @@
       justify-content: space-between;
     }
 
-    /* Debt Summary Strip */
+    /* Debt Balance & Due Overview Card */
     .debt-overview-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 14px;
+      border-radius: 16px;
+      padding: 12px 14px;
       margin-bottom: 10px;
-      box-shadow: var(--shadow-xs);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.25s ease;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .debt-overview-card:active {
+      transform: scale(0.99);
     }
 
     .debt-overview-card.active-card-debt {
@@ -320,26 +324,46 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .debt-title-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
+      gap: 5px;
+      font-size: 0.72rem;
       font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--debt-soft);
       color: var(--debt-color);
     }
 
-    .debt-total-val {
-      font-size: 0.96rem;
+    .debt-bal-val {
+      font-size: 1.15rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--debt-color);
+    }
+
+    .debt-metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      font-weight: 600;
     }
 
     .debt-sub-line {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--muted);
       font-weight: 500;
       line-height: 1.4;
@@ -583,12 +607,40 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Transaction List */
+    /* Transaction List & See More Button */
     .tx-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .see-more-wrap {
+      display: none;
       margin-bottom: 16px;
+    }
+
+    .see-more-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-xs);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .see-more-btn:active {
+      transform: scale(0.98);
     }
 
     .tx-item {
@@ -633,6 +685,11 @@
       color: var(--exp);
     }
 
+    .tx-badge-icon.dhar-exp {
+      background: var(--debt-soft);
+      color: var(--debt-color);
+    }
+
     .tx-meta {
       min-width: 0;
     }
@@ -671,6 +728,7 @@
 
     .tx-amt.inc { color: var(--inc); }
     .tx-amt.exp { color: var(--exp); }
+    .tx-amt.dhar-exp { color: var(--debt-color); }
 
     .del-btn {
       width: 28px;
@@ -987,7 +1045,7 @@
     .segmented-type {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 5px;
       background: var(--bg-elevated);
       padding: 4px;
       border-radius: 12px;
@@ -995,16 +1053,21 @@
       margin-bottom: 12px;
     }
 
+    .segmented-type.three-cols {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
     .seg-btn {
-      padding: 9px 8px;
+      padding: 9px 6px;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
 
@@ -1016,6 +1079,12 @@
 
     .seg-btn.active-inc {
       background: var(--inc);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .seg-btn.active-dhar-exp {
+      background: var(--debt-color);
       color: #FFFFFF;
       box-shadow: var(--shadow-xs);
     }
@@ -1129,7 +1198,7 @@
         <span class="w-balance num" id="myBal">0৳</span>
         <div class="w-metrics">
           <div class="w-metric-row">
-            <span>আয়+ধার</span>
+            <span>আয়</span>
             <strong class="num" id="myIncTxt">0৳</strong>
           </div>
           <div class="w-metric-row">
@@ -1157,11 +1226,16 @@
       </div>
     </div>
 
-    <!-- Total Debt Overview Bar -->
+    <!-- Debt Wallet Balance & Due Overview Card -->
     <div class="debt-overview-card" id="cardDebt" onclick="switchWallet('debt')">
       <div class="debt-top-line">
-        <span class="debt-title-pill">🤝 মোট বাকি ধার / বকেয়া</span>
-        <span class="debt-total-val num" id="totalDebtDue">0৳</span>
+        <span class="debt-title-pill">🤝 ধারের ব্যালেন্স ও বকেয়া</span>
+        <span class="debt-bal-val num" id="debtBal">0৳</span>
+      </div>
+      <div class="debt-metrics-bar num">
+        <span>ধার নেওয়া: <strong id="debtIncTxt">0৳</strong></span>
+        <span>ধার খরচ: <strong id="debtDharExpTxt">0৳</strong></span>
+        <span style="color:var(--exp);">মোট বকেয়া: <strong id="totalDebtDue">0৳</strong></span>
       </div>
       <div class="debt-sub-line num" id="debtBreakdownShort">
         Joya: 0৳ • Frds: 0৳ • মুদি: 0৳ • অন্যান্য: 0৳
@@ -1194,7 +1268,7 @@
     </div>
 
     <div class="callout" id="debtBanner">
-      🤝 Joya, Friends বা অন্যান্য উৎস থেকে ধার নিলে “আমার টাকা” ব্যালেন্সে যোগ হবে এবং শোধ করলে ব্যালেন্স থেকে কমে যাবে। (মুদির দোকানে বাকি নিলে শুধু বকেয়া বাড়বে, আর পরিশোধ করলে ব্যালেন্স থেকে কমবে)।
+      🤝 ধার নিলে “ধারের ব্যালেন্স” বাড়বে এবং “ধার থেকে খরচ” করলে সেই ব্যালেন্স থেকে কমবে। আর “শোধ করা” দিলে মোট বকেয়া কমবে এবং “আমার টাকা” থেকে পরিশোধ হবে।
     </div>
 
     <!-- Debt Person Breakdown Cards -->
@@ -1222,6 +1296,7 @@
       <div class="filter-pills">
         <button type="button" class="pill active" data-f="all" onclick="setFilter('all', this)">এই সেকশনের সব</button>
         <button type="button" class="pill" data-f="income" id="pillInc" onclick="setFilter('income', this)">শুধু আয়</button>
+        <button type="button" class="pill" data-f="dhar_expense" id="pillDharExp" onclick="setFilter('dhar_expense', this)" style="display:none;">ধার থেকে খরচ</button>
         <button type="button" class="pill" data-f="expense" id="pillExp" onclick="setFilter('expense', this)">শুধু খরচ</button>
       </div>
       <div class="search-wrap">
@@ -1231,12 +1306,17 @@
             <path d="m21 21-4.3-4.3"></path>
           </svg>
         </span>
-        <input type="text" id="searchBox" class="input-field search-input" placeholder="খাত বা নোট দিয়ে খুঁজুন..." oninput="renderList()" />
+        <input type="text" id="searchBox" class="input-field search-input" placeholder="খাত বা নোট দিয়ে খুঁজুন..." oninput="onSearchInput()" />
       </div>
     </div>
 
     <!-- Transactions List -->
     <div class="tx-list" id="txList"></div>
+
+    <!-- See More / See Less Pagination Button -->
+    <div class="see-more-wrap" id="seeMoreWrap">
+      <button type="button" class="see-more-btn" id="seeMoreBtn" onclick="toggleShowAllTx()">See More</button>
+    </div>
 
     <!-- Category Summary Card -->
     <div class="saas-card">
@@ -1281,8 +1361,9 @@
       <button type="button" class="sheet-close" onclick="closeEntrySheet()" aria-label="Close">✕</button>
     </div>
 
-    <div class="segmented-type">
+    <div class="segmented-type" id="typeSegGroup">
       <button type="button" class="seg-btn active-exp" id="btnExp" onclick="setType('expense')">➖ খরচ (Expense)</button>
+      <button type="button" class="seg-btn" id="btnDharExp" onclick="setType('dhar_expense')" style="display:none;">💸 ধার থেকে খরচ</button>
       <button type="button" class="seg-btn" id="btnInc" onclick="setType('income')">➕ আয় / পাওয়া (In)</button>
     </div>
 
@@ -1391,6 +1472,9 @@
           "মুদির দোকানে বাকি",
           "অন্যান্য ধার"
         ],
+        dhar_expense: [
+          "ধারের টাকা থেকে খরচ"
+        ],
         expense: [
           "Joya শোধ করা",
           "Friends শোধ করা",
@@ -1403,6 +1487,7 @@
     let activeWallet = "mine";
     let activeType = "expense";
     let activeFilter = "all";
+    let showAllTx = false;
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let lastBkashEntryId = null;
     let bkashUndoTimer = null;
@@ -1521,6 +1606,14 @@
 
     function switchWallet(w) {
       activeWallet = w;
+      showAllTx = false;
+
+      if (w !== "debt" && activeFilter === "dhar_expense") {
+        activeFilter = "all";
+        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        document.querySelector('.pill[data-f="all"]').classList.add("active");
+      }
+
       const tabMine = document.getElementById("tabMine");
       const tabDad = document.getElementById("tabDad");
       const tabDebt = document.getElementById("tabDebt");
@@ -1535,6 +1628,7 @@
       const activeSectionTitle = document.getElementById("activeSectionTitle");
       const catTitle = document.getElementById("catTitle");
       const pillInc = document.getElementById("pillInc");
+      const pillDharExp = document.getElementById("pillDharExp");
       const pillExp = document.getElementById("pillExp");
 
       tabMine.className = "nav-item" + (w === "mine" ? " active-mine" : "");
@@ -1553,18 +1647,21 @@
         activeSectionTitle.textContent = "💼 আমার টাকার হিসাব";
         catTitle.textContent = "আমার খরচের খাতসমূহ:";
         pillInc.textContent = "শুধু আয়";
+        pillDharExp.style.display = "none";
         pillExp.textContent = "শুধু খরচ";
         setType("expense");
       } else if (w === "dad") {
         activeSectionTitle.textContent = "🏦 বাবার টাকার হিসাব";
         catTitle.textContent = "বাবার টাকার খরচের খাতসমূহ:";
         pillInc.textContent = "শুধু পাওয়া";
+        pillDharExp.style.display = "none";
         pillExp.textContent = "শুধু খরচ";
         setType("expense");
       } else {
         activeSectionTitle.textContent = "🤝 ধার / বাকির হিসাব";
-        catTitle.textContent = "পরিশোধকৃত ধার/বাকির হিসাব:";
-        pillInc.textContent = "নেওয়া ধার/বাকি";
+        catTitle.textContent = "ধার খরচ ও পরিশোধের হিসাব:";
+        pillInc.textContent = "ধার নেওয়া";
+        pillDharExp.style.display = "inline-block";
         pillExp.textContent = "শোধ করা";
         setType("income");
       }
@@ -1574,27 +1671,39 @@
 
     function setType(t) {
       activeType = t;
+      const typeSegGroup = document.getElementById("typeSegGroup");
       const btnExp = document.getElementById("btnExp");
+      const btnDharExp = document.getElementById("btnDharExp");
       const btnInc = document.getElementById("btnInc");
       const saveBtn = document.getElementById("saveBtn");
 
       if (activeWallet === "debt") {
-        btnInc.textContent = "➕ ধার / বাকি নেওয়া";
-        btnExp.textContent = "➖ পরিশোধ / শোধ করা";
+        typeSegGroup.classList.add("three-cols");
+        btnDharExp.style.display = "block";
+        btnInc.textContent = "➕ ধার নেওয়া";
+        btnDharExp.textContent = "💸 ধার থেকে খরচ";
+        btnExp.textContent = "✔ শোধ করা";
+
+        btnInc.className = "seg-btn" + (t === "income" ? " active-inc" : "");
+        btnDharExp.className = "seg-btn" + (t === "dhar_expense" ? " active-dhar-exp" : "");
+        btnExp.className = "seg-btn" + (t === "expense" ? " active-exp" : "");
+
         if (t === "income") {
-          btnInc.className = "seg-btn active-inc";
-          btnExp.className = "seg-btn";
           saveBtn.textContent = "ধার / বাকি যোগ করুন";
           saveBtn.style.background = "var(--inc)";
+        } else if (t === "dhar_expense") {
+          saveBtn.textContent = "ধার থেকে খরচ যোগ করুন";
+          saveBtn.style.background = "var(--debt-color)";
         } else {
-          btnExp.className = "seg-btn active-exp";
-          btnInc.className = "seg-btn";
           saveBtn.textContent = "পরিশোধ এন্ট্রি করুন";
           saveBtn.style.background = "var(--exp)";
         }
       } else {
+        typeSegGroup.classList.remove("three-cols");
+        btnDharExp.style.display = "none";
         btnInc.textContent = "➕ আয় / পাওয়া (In)";
         btnExp.textContent = "➖ খরচ (Expense)";
+
         if (t === "expense") {
           btnExp.className = "seg-btn active-exp";
           btnInc.className = "seg-btn";
@@ -1613,7 +1722,7 @@
 
     function refreshCategoryDropdown() {
       const sel = document.getElementById("catInput");
-      const list = walletCategories[activeWallet][activeType];
+      const list = walletCategories[activeWallet][activeType] || [];
       sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
@@ -1655,8 +1764,19 @@
 
     function setFilter(f, el) {
       activeFilter = f;
+      showAllTx = false;
       document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       el.classList.add("active");
+      renderList();
+    }
+
+    function onSearchInput() {
+      showAllTx = false;
+      renderList();
+    }
+
+    function toggleShowAllTx() {
+      showAllTx = !showAllTx;
       renderList();
     }
 
@@ -1664,6 +1784,7 @@
       let joya = 0, frds = 0, mudir = 0, other = 0;
       entries.forEach(e => {
         if (e.wallet !== "debt") return;
+        if (e.type === "dhar_expense") return;
         const delta = e.type === "income" ? e.amount : -e.amount;
         if (e.category.includes("Joya")) joya += delta;
         else if (e.category.includes("Friends")) frds += delta;
@@ -1685,6 +1806,7 @@
 
     function updateSummary() {
       let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0;
+      let debtInc = 0, debtDharExp = 0;
       let bkashThisMonth = 0;
       const currentMonth = today.slice(0, 7);
 
@@ -1703,9 +1825,11 @@
         } else if (e.wallet === "debt") {
           if (e.type === "income") {
             if (!e.category.includes("মুদির")) {
-              myInc += e.amount;
+              debtInc += e.amount;
             }
-          } else {
+          } else if (e.type === "dhar_expense") {
+            debtDharExp += e.amount;
+          } else if (e.type === "expense") {
             myExp += e.amount;
           }
         }
@@ -1718,6 +1842,10 @@
       document.getElementById("dadBal").textContent = (dadInc - dadExp).toLocaleString("en-IN") + "৳";
       document.getElementById("dadIncTxt").textContent = dadInc.toLocaleString("en-IN") + "৳";
       document.getElementById("dadExpTxt").textContent = dadExp.toLocaleString("en-IN") + "৳";
+
+      document.getElementById("debtBal").textContent = (debtInc - debtDharExp).toLocaleString("en-IN") + "৳";
+      document.getElementById("debtIncTxt").textContent = debtInc.toLocaleString("en-IN") + "৳";
+      document.getElementById("debtDharExpTxt").textContent = debtDharExp.toLocaleString("en-IN") + "৳";
 
       const debts = calcDebts();
       document.getElementById("totalDebtDue").textContent = debts.total.toLocaleString("en-IN") + "৳";
@@ -1734,15 +1862,24 @@
       const pct = Math.min(100, Math.round((bkashThisMonth / 2500) * 100));
       document.getElementById("bkashProgressFill").style.width = pct + "%";
 
-      const expCats = walletCategories[activeWallet].expense;
       const totals = {};
-      expCats.forEach(c => totals[c] = 0);
-
-      entries.forEach(e => {
-        if (e.wallet === activeWallet && e.type === "expense") {
-          totals[e.category] = (totals[e.category] || 0) + e.amount;
-        }
-      });
+      if (activeWallet === "debt") {
+        walletCategories.debt.dhar_expense.forEach(c => totals[c] = 0);
+        walletCategories.debt.expense.forEach(c => totals[c] = 0);
+        entries.forEach(e => {
+          if (e.wallet === "debt" && (e.type === "dhar_expense" || e.type === "expense")) {
+            totals[e.category] = (totals[e.category] || 0) + e.amount;
+          }
+        });
+      } else {
+        const expCats = walletCategories[activeWallet].expense;
+        expCats.forEach(c => totals[c] = 0);
+        entries.forEach(e => {
+          if (e.wallet === activeWallet && e.type === "expense") {
+            totals[e.category] = (totals[e.category] || 0) + e.amount;
+          }
+        });
+      }
 
       document.getElementById("catSummary").innerHTML = Object.entries(totals)
         .map(([c, v]) => `
@@ -1755,6 +1892,8 @@
 
     function renderList() {
       const box = document.getElementById("txList");
+      const seeMoreWrap = document.getElementById("seeMoreWrap");
+      const seeMoreBtn = document.getElementById("seeMoreBtn");
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
 
       const filtered = entries.filter(e => {
@@ -1770,26 +1909,66 @@
 
       if (filtered.length === 0) {
         box.innerHTML = `<div class="empty-state">এই সেকশনে এখনো কোনো এন্ট্রি নেই। নিচের <strong>+</strong> বাটনে ট্যাপ করে নতুন হিসাব যোগ করুন।</div>`;
+        seeMoreWrap.style.display = "none";
         return;
       }
 
-      box.innerHTML = filtered.map(e => {
+      if (filtered.length > 5) {
+        seeMoreWrap.style.display = "block";
+        const extraCount = filtered.length - 5;
+        seeMoreBtn.textContent = showAllTx
+          ? "See Less (কম দেখুন) ↑"
+          : `See More (আরও ${extraCount}টি দেখুন) ↓`;
+      } else {
+        seeMoreWrap.style.display = "none";
+      }
+
+      const visibleEntries = showAllTx ? filtered : filtered.slice(0, 5);
+
+      box.innerHTML = visibleEntries.map(e => {
         const isInc = e.type === "income";
-        const sign = activeWallet === "debt"
-          ? (isInc ? "ধার +" : "শোধ -")
-          : (isInc ? "+" : "-");
-        const badgeChar = isInc ? "↙" : "↗";
+        const isDharExp = e.type === "dhar_expense";
+        let sign = "-";
+        let badgeChar = "↗";
+        let cls = "exp";
+
+        if (activeWallet === "debt") {
+          if (isInc) {
+            sign = "ধার +";
+            badgeChar = "↙";
+            cls = "inc";
+          } else if (isDharExp) {
+            sign = "খরচ -";
+            badgeChar = "💸";
+            cls = "dhar-exp";
+          } else {
+            sign = "শোধ -";
+            badgeChar = "✔";
+            cls = "exp";
+          }
+        } else {
+          if (isInc) {
+            sign = "+";
+            badgeChar = "↙";
+            cls = "inc";
+          } else {
+            sign = "-";
+            badgeChar = "↗";
+            cls = "exp";
+          }
+        }
+
         return `
           <div class="tx-item">
             <div class="tx-left">
-              <div class="tx-badge-icon ${isInc ? "inc" : "exp"}">${badgeChar}</div>
+              <div class="tx-badge-icon ${cls}">${badgeChar}</div>
               <div class="tx-meta">
                 <span class="tx-title">${e.category}</span>
                 <span class="tx-sub">${e.date}${e.note ? " • " + e.note : ""}</span>
               </div>
             </div>
             <div class="tx-right">
-              <span class="tx-amt num ${isInc ? "inc" : "exp"}">${sign}${e.amount.toLocaleString("en-IN")}৳</span>
+              <span class="tx-amt num ${cls}">${sign}${e.amount.toLocaleString("en-IN")}৳</span>
               <button type="button" class="del-btn" onclick="deleteEntry(${e.id})" aria-label="Delete">✕</button>
             </div>
           </div>
@@ -1828,21 +2007,23 @@
     }
 
     function copySummary() {
-      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0;
+      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0, debtInc = 0, debtDharExp = 0;
       entries.forEach(e => {
         if (e.wallet === "mine") e.type === "income" ? myInc += e.amount : myExp += e.amount;
         else if (e.wallet === "dad") e.type === "income" ? dadInc += e.amount : dadExp += e.amount;
         else if (e.wallet === "debt") {
-          if (e.type === "income" && !e.category.includes("মুদির")) myInc += e.amount;
+          if (e.type === "income" && !e.category.includes("মুদির")) debtInc += e.amount;
+          else if (e.type === "dhar_expense") debtDharExp += e.amount;
           else if (e.type === "expense") myExp += e.amount;
         }
       });
       const debts = calcDebts();
       const text = [
         "📊 Dual Fund & Debt Summary (ESHAN)",
-        `💼 আমার টাকা: আয়+ধার ${myInc}৳ | খরচ+শোধ ${myExp}৳ | ব্যালেন্স ${myInc - myExp}৳`,
+        `💼 আমার টাকা: আয় ${myInc}৳ | খরচ+শোধ ${myExp}৳ | ব্যালেন্স ${myInc - myExp}৳`,
         `🏦 বাবার টাকা: পাওয়া ${dadInc}৳ | খরচ ${dadExp}৳ | ব্যালেন্স ${dadInc - dadExp}৳`,
-        `🤝 বকেয়া ধার/বাকি: মোট ${debts.total}৳ (Joya: ${debts.joya}৳, Frds: ${debts.frds}৳, মুদি: ${debts.mudir}৳, অন্যান্য: ${debts.other}৳)`
+        `🤝 ধারের ব্যালেন্স: নেওয়া ${debtInc}৳ | খরচ ${debtDharExp}৳ | হাতে আছে ${debtInc - debtDharExp}৳`,
+        `📌 মোট বকেয়া: ${debts.total}৳ (Joya: ${debts.joya}৳, Frds: ${debts.frds}৳, মুদি: ${debts.mudir}৳, অন্যান্য: ${debts.other}৳)`
       ].join("\n");
       const msg = document.getElementById("statusMsg");
       if (navigator.clipboard) {
