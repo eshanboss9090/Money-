@@ -14,7 +14,7 @@
       --bg-elevated: #F3F1EC;
       --surface: #FFFFFF;
       --surface-hover: #FAF9F7;
-      --glass: rgba(249, 248, 246, 0.86);
+      --glass: rgba(249, 248, 246, 0.88);
       --border: #E8E5DF;
       --border-strong: #D8D3C8;
       --text: #1A1917;
@@ -28,15 +28,19 @@
 
       --my-color: #0F766E;
       --my-soft: rgba(15, 118, 110, 0.10);
-      --my-border: rgba(15, 118, 110, 0.25);
+      --my-border: rgba(15, 118, 110, 0.28);
 
       --dad-color: #2563EB;
       --dad-soft: rgba(37, 99, 235, 0.10);
-      --dad-border: rgba(37, 99, 235, 0.25);
+      --dad-border: rgba(37, 99, 235, 0.28);
 
-      --debt-color: #B45309;
-      --debt-soft: rgba(180, 83, 9, 0.10);
-      --debt-border: rgba(180, 83, 9, 0.25);
+      --dhar-color: #B45309;
+      --dhar-soft: rgba(180, 83, 9, 0.10);
+      --dhar-border: rgba(180, 83, 9, 0.28);
+
+      --baki-color: #7C3AED;
+      --baki-soft: rgba(124, 58, 237, 0.10);
+      --baki-border: rgba(124, 58, 237, 0.28);
 
       --bkash-color: #DB2777;
       --bkash-soft: rgba(219, 39, 119, 0.10);
@@ -49,7 +53,7 @@
       --shadow-xs: 0 1px 2px rgba(24, 22, 19, 0.04);
       --shadow-sm: 0 2px 10px rgba(24, 22, 19, 0.05);
       --shadow-md: 0 8px 24px rgba(24, 22, 19, 0.08);
-      --shadow-sheet: 0 -10px 32px rgba(24, 22, 19, 0.14);
+      --shadow-sheet: 0 -10px 32px rgba(24, 22, 19, 0.15);
     }
 
     [data-theme="dark"] {
@@ -57,7 +61,7 @@
       --bg-elevated: #22201E;
       --surface: #1F1E1C;
       --surface-hover: #272523;
-      --glass: rgba(22, 21, 20, 0.86);
+      --glass: rgba(22, 21, 20, 0.88);
       --border: #2E2C29;
       --border-strong: #3E3B36;
       --text: #F4F2EE;
@@ -70,15 +74,19 @@
 
       --my-color: #2DD4BF;
       --my-soft: rgba(45, 212, 191, 0.12);
-      --my-border: rgba(45, 212, 191, 0.28);
+      --my-border: rgba(45, 212, 191, 0.30);
 
       --dad-color: #60A5FA;
       --dad-soft: rgba(96, 165, 250, 0.12);
-      --dad-border: rgba(96, 165, 250, 0.28);
+      --dad-border: rgba(96, 165, 250, 0.30);
 
-      --debt-color: #FBBF24;
-      --debt-soft: rgba(251, 191, 36, 0.12);
-      --debt-border: rgba(251, 191, 36, 0.28);
+      --dhar-color: #FBBF24;
+      --dhar-soft: rgba(251, 191, 36, 0.12);
+      --dhar-border: rgba(251, 191, 36, 0.30);
+
+      --baki-color: #A78BFA;
+      --baki-soft: rgba(167, 139, 250, 0.13);
+      --baki-border: rgba(167, 139, 250, 0.30);
 
       --bkash-color: #F472B6;
       --bkash-soft: rgba(244, 114, 182, 0.14);
@@ -88,10 +96,10 @@
       --exp: #F87171;
       --exp-soft: rgba(248, 113, 113, 0.13);
 
-      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
       --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-      --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.55);
+      --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.58);
     }
 
     * {
@@ -114,7 +122,7 @@
       font-feature-settings: "tnum";
     }
 
-    /* Top Frosted App Header */
+    /* Sticky Frosted App Header */
     .app-header {
       position: sticky;
       top: 0;
@@ -206,26 +214,26 @@
       transform: scale(0.92);
     }
 
-    /* Main Container */
+    /* Main Scrollable Body */
     .app-body {
       max-width: 540px;
       margin: 0 auto;
-      padding: 14px 14px 106px 14px;
+      padding: 14px 14px 108px 14px;
     }
 
-    /* Wallets Overview Grid */
+    /* 2x2 Wallets Overview Grid */
     .wallets-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .wallet-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 13px 14px;
+      padding: 12px 13px;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
       position: relative;
@@ -247,6 +255,16 @@
       box-shadow: 0 4px 14px var(--dad-soft);
     }
 
+    .wallet-card.active-card-dhar {
+      border-color: var(--dhar-border);
+      box-shadow: 0 4px 14px var(--dhar-soft);
+    }
+
+    .wallet-card.active-card-baki {
+      border-color: var(--baki-border);
+      box-shadow: 0 4px 14px var(--baki-soft);
+    }
+
     .w-top {
       display: flex;
       align-items: center;
@@ -255,7 +273,7 @@
     }
 
     .w-tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 999px;
@@ -274,22 +292,36 @@
       color: var(--dad-color);
     }
 
+    .wallet-card.dhar .w-tag {
+      background: var(--dhar-soft);
+      color: var(--dhar-color);
+    }
+
+    .wallet-card.baki .w-tag {
+      background: var(--baki-soft);
+      color: var(--baki-color);
+    }
+
     .w-balance {
-      font-size: 1.32rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       color: var(--text);
+    }
+
+    .wallet-card.baki .w-balance {
+      color: var(--baki-color);
     }
 
     .w-metrics {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      padding-top: 7px;
+      padding-top: 6px;
       border-top: 1px dashed var(--border);
-      font-size: 0.69rem;
+      font-size: 0.67rem;
       color: var(--muted);
       font-weight: 500;
     }
@@ -297,79 +329,10 @@
     .w-metric-row {
       display: flex;
       justify-content: space-between;
+      gap: 4px;
     }
 
-    /* Debt Balance & Due Overview Card */
-    .debt-overview-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.25s ease, box-shadow 0.2s ease;
-    }
-
-    .debt-overview-card:active {
-      transform: scale(0.99);
-    }
-
-    .debt-overview-card.active-card-debt {
-      border-color: var(--debt-border);
-      box-shadow: 0 4px 14px var(--debt-soft);
-    }
-
-    .debt-top-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .debt-title-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--debt-soft);
-      color: var(--debt-color);
-    }
-
-    .debt-bal-val {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--debt-color);
-    }
-
-    .debt-metrics-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      margin-bottom: 6px;
-      border-radius: 10px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      font-size: 0.71rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .debt-sub-line {
-      font-size: 0.69rem;
-      color: var(--muted);
-      font-weight: 500;
-      line-height: 1.4;
-    }
-
-    /* bKash Savings Card */
+    /* Monthly bKash Savings Strip */
     .bkash-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -500,10 +463,10 @@
       display: none;
     }
 
-    /* Debt Person Grid */
+    /* Person-wise Due Cards Grid */
     .person-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -512,23 +475,30 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 10px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 3px;
       box-shadow: var(--shadow-xs);
     }
 
     .person-name {
-      font-size: 0.75rem;
+      font-size: 0.71rem;
       font-weight: 600;
       color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .person-due {
       font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--debt-color);
+      font-weight: 800;
+      color: var(--dhar-color);
+    }
+
+    .person-due.baki-due {
+      color: var(--baki-color);
     }
 
     /* Filter & Search Controls */
@@ -607,7 +577,7 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Transaction List & See More Button */
+    /* Transaction List & See More Pagination */
     .tx-list {
       display: flex;
       flex-direction: column;
@@ -653,7 +623,13 @@
       align-items: center;
       gap: 10px;
       box-shadow: var(--shadow-xs);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .tx-item:active {
+      transform: scale(0.988);
+      background: var(--surface-hover);
     }
 
     .tx-left {
@@ -661,6 +637,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .tx-badge-icon {
@@ -686,12 +663,18 @@
     }
 
     .tx-badge-icon.dhar-exp {
-      background: var(--debt-soft);
-      color: var(--debt-color);
+      background: var(--dhar-soft);
+      color: var(--dhar-color);
+    }
+
+    .tx-badge-icon.baki-in {
+      background: var(--baki-soft);
+      color: var(--baki-color);
     }
 
     .tx-meta {
       min-width: 0;
+      flex: 1;
     }
 
     .tx-title {
@@ -728,7 +711,8 @@
 
     .tx-amt.inc { color: var(--inc); }
     .tx-amt.exp { color: var(--exp); }
-    .tx-amt.dhar-exp { color: var(--debt-color); }
+    .tx-amt.dhar-exp { color: var(--dhar-color); }
+    .tx-amt.baki-in { color: var(--baki-color); }
 
     .del-btn {
       width: 28px;
@@ -876,1179 +860,3 @@
     .reset-btn {
       background: var(--exp-soft);
       color: var(--exp);
-      border: 1px solid rgba(220, 38, 38, 0.2);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .footer-credit {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    /* Fixed Frosted Bottom App Bar */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 95;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .bottom-nav-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 8px 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr auto 1fr;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-item {
-      background: transparent;
-      border: none;
-      border-radius: 12px;
-      padding: 7px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.69rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .nav-item.active-mine {
-      color: var(--my-color);
-      background: var(--my-soft);
-    }
-
-    .nav-item.active-dad {
-      color: var(--dad-color);
-      background: var(--dad-soft);
-    }
-
-    .nav-item.active-debt {
-      color: var(--debt-color);
-      background: var(--debt-soft);
-    }
-
-    .fab-add {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      border: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(217, 119, 87, 0.38);
-      margin: 0 4px;
-      transition: transform 0.16s ease, background-color 0.2s ease;
-    }
-
-    .fab-add:active {
-      transform: scale(0.92);
-    }
-
-    /* Slide-Up Bottom Sheet Drawer */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 14, 13, 0.48);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .bottom-sheet {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 210;
-      max-width: 540px;
-      margin: 0 auto;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      border-radius: 24px 24px 0 0;
-      padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px;
-      box-shadow: var(--shadow-sheet);
-      transform: translateY(105%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
-    }
-
-    .bottom-sheet.open {
-      transform: translateY(0);
-    }
-
-    .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--border-strong);
-      margin: 0 auto 12px auto;
-    }
-
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .sheet-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .sheet-close {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .segmented-type {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      background: var(--bg-elevated);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .segmented-type.three-cols {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
-
-    .seg-btn {
-      padding: 9px 6px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-
-    .seg-btn.active-exp {
-      background: var(--exp);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .seg-btn.active-inc {
-      background: var(--inc);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .seg-btn.active-dhar-exp {
-      background: var(--debt-color);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-xs);
-    }
-
-    .sheet-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .sheet-submit {
-      width: 100%;
-      margin-top: 6px;
-      padding: 12px;
-      border: none;
-      border-radius: 13px;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.9rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    .sheet-submit:active {
-      transform: scale(0.98);
-    }
-
-    /* Undo Toast positioned cleanly above Bottom Nav */
-    .undo-toast {
-      position: fixed;
-      bottom: 82px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 512px;
-      background: var(--text);
-      color: var(--bg);
-      padding: 11px 14px;
-      border-radius: 14px;
-      box-shadow: var(--shadow-md);
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      z-index: 190;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .undo-btn {
-      background: var(--accent);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Sticky Frosted App Bar -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-group">
-        <div class="brand-icon">৳</div>
-        <div>
-          <h1 class="app-title">Dual Money Tracker</h1>
-          <span class="app-sub">Personal & Family Ledger • v4</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="creator-pill">ESHAN</span>
-        <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Theme">
-          <svg id="sunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg id="moonIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Scrollable App Workspace -->
-  <main class="app-body">
-
-    <!-- Dual Wallets Overview -->
-    <div class="wallets-grid">
-      <div class="wallet-card mine active-card-mine" id="cardMine" onclick="switchWallet('mine')">
-        <div class="w-top">
-          <span class="w-tag">💼 আমার টাকা</span>
-        </div>
-        <span class="w-balance num" id="myBal">0৳</span>
-        <div class="w-metrics">
-          <div class="w-metric-row">
-            <span>আয়</span>
-            <strong class="num" id="myIncTxt">0৳</strong>
-          </div>
-          <div class="w-metric-row">
-            <span>খরচ+শোধ</span>
-            <strong class="num" id="myExpTxt">0৳</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="wallet-card dad" id="cardDad" onclick="switchWallet('dad')">
-        <div class="w-top">
-          <span class="w-tag">🏦 বাবার টাকা</span>
-        </div>
-        <span class="w-balance num" id="dadBal">0৳</span>
-        <div class="w-metrics">
-          <div class="w-metric-row">
-            <span>পাওয়া</span>
-            <strong class="num" id="dadIncTxt">0৳</strong>
-          </div>
-          <div class="w-metric-row">
-            <span>খরচ</span>
-            <strong class="num" id="dadExpTxt">0৳</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Debt Wallet Balance & Due Overview Card -->
-    <div class="debt-overview-card" id="cardDebt" onclick="switchWallet('debt')">
-      <div class="debt-top-line">
-        <span class="debt-title-pill">🤝 ধারের ব্যালেন্স ও বকেয়া</span>
-        <span class="debt-bal-val num" id="debtBal">0৳</span>
-      </div>
-      <div class="debt-metrics-bar num">
-        <span>ধার নেওয়া: <strong id="debtIncTxt">0৳</strong></span>
-        <span>ধার খরচ: <strong id="debtDharExpTxt">0৳</strong></span>
-        <span style="color:var(--exp);">মোট বকেয়া: <strong id="totalDebtDue">0৳</strong></span>
-      </div>
-      <div class="debt-sub-line num" id="debtBreakdownShort">
-        Joya: 0৳ • Frds: 0৳ • মুদি: 0৳ • অন্যান্য: 0৳
-      </div>
-    </div>
-
-    <!-- Monthly bKash Savings Strip -->
-    <div class="bkash-card">
-      <div class="bkash-header">
-        <div>
-          <span class="bkash-info-title"><span class="bkash-dot"></span> মাসিক বিকাশ সেভিংস (২,৫০০৳)</span>
-          <span class="bkash-info-sub num" id="bkashMonthStatus">এই মাসে জমা: 0 / 2,500৳</span>
-        </div>
-        <button type="button" class="bkash-action-btn" onclick="quickBkashSave()">+2,500৳ জমা</button>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="bkashProgressFill"></div>
-      </div>
-    </div>
-
-    <!-- Active Section Header -->
-    <div class="section-bar">
-      <h2 class="active-wallet-heading" id="activeSectionTitle">💼 আমার টাকার হিসাব</h2>
-      <button type="button" class="inline-add-btn" onclick="openEntrySheet()">+ নতুন এন্ট্রি</button>
-    </div>
-
-    <!-- Contextual Reminders -->
-    <div class="callout" id="kistiBanner">
-      📅 রিমাইন্ডার: সপ্তাহে ২ দিন (রবিবার ও বুধবার) কিস্তির হিসাব এখানে রাখো। বাবা ম্যানেজ করতে না পারলে তুমি নিজের টাকা থেকে দিলে “বাবার হয়ে কিস্তি দেওয়া” খাতে লিখে রেখো।
-    </div>
-
-    <div class="callout" id="debtBanner">
-      🤝 ধার নিলে “ধারের ব্যালেন্স” বাড়বে এবং “ধার থেকে খরচ” করলে সেই ব্যালেন্স থেকে কমবে। আর “শোধ করা” দিলে মোট বকেয়া কমবে এবং “আমার টাকা” থেকে পরিশোধ হবে।
-    </div>
-
-    <!-- Debt Person Breakdown Cards -->
-    <div id="debtPersonCards" class="person-grid" style="display:none;">
-      <div class="person-card">
-        <span class="person-name">Joya</span>
-        <span class="person-due num" id="dueJoya">0৳</span>
-      </div>
-      <div class="person-card">
-        <span class="person-name">Friends</span>
-        <span class="person-due num" id="dueFrds">0৳</span>
-      </div>
-      <div class="person-card">
-        <span class="person-name">মুদির দোকান</span>
-        <span class="person-due num" id="dueMudir">0৳</span>
-      </div>
-      <div class="person-card">
-        <span class="person-name">অন্যান্য ধার</span>
-        <span class="person-due num" id="dueOther">0৳</span>
-      </div>
-    </div>
-
-    <!-- Filter & Search -->
-    <div class="controls-wrap">
-      <div class="filter-pills">
-        <button type="button" class="pill active" data-f="all" onclick="setFilter('all', this)">এই সেকশনের সব</button>
-        <button type="button" class="pill" data-f="income" id="pillInc" onclick="setFilter('income', this)">শুধু আয়</button>
-        <button type="button" class="pill" data-f="dhar_expense" id="pillDharExp" onclick="setFilter('dhar_expense', this)" style="display:none;">ধার থেকে খরচ</button>
-        <button type="button" class="pill" data-f="expense" id="pillExp" onclick="setFilter('expense', this)">শুধু খরচ</button>
-      </div>
-      <div class="search-wrap">
-        <span class="search-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-        </span>
-        <input type="text" id="searchBox" class="input-field search-input" placeholder="খাত বা নোট দিয়ে খুঁজুন..." oninput="onSearchInput()" />
-      </div>
-    </div>
-
-    <!-- Transactions List -->
-    <div class="tx-list" id="txList"></div>
-
-    <!-- See More / See Less Pagination Button -->
-    <div class="see-more-wrap" id="seeMoreWrap">
-      <button type="button" class="see-more-btn" id="seeMoreBtn" onclick="toggleShowAllTx()">See More</button>
-    </div>
-
-    <!-- Category Summary Card -->
-    <div class="saas-card">
-      <p class="card-heading" id="catTitle">আমার খরচের খাতসমূহ:</p>
-      <div class="cat-grid" id="catSummary"></div>
-    </div>
-
-    <!-- Backup & Restore Card -->
-    <div class="saas-card">
-      <p class="card-heading">Backup & Restore (সব ফান্ড ও ধার/বাকি একসাথে)</p>
-      <div class="btn-pair">
-        <button type="button" class="btn-saas primary" onclick="copyBackup()">📋 Copy Backup</button>
-        <button type="button" class="btn-saas" onclick="copySummary()">📄 Copy Report</button>
-      </div>
-      <div class="restore-row">
-        <input type="text" id="restoreInput" class="input-field" style="padding:9px 11px; font-size:0.78rem;" placeholder="ব্যাকআপ কোড পেস্ট করুন..." />
-        <button type="button" class="restore-btn" onclick="restoreData()">Restore</button>
-      </div>
-      <p class="status-text" id="statusMsg"></p>
-    </div>
-
-    <!-- Footer -->
-    <div class="app-footer">
-      <button type="button" class="reset-btn" onclick="clearAll()">সব মুছুন</button>
-      <span class="footer-credit">Prepared by ESHAN</span>
-    </div>
-
-  </main>
-
-  <!-- Undo Toast -->
-  <div class="undo-toast" id="bkashUndoBar">
-    <span>✔ ২,৫০০৳ বিকাশ সেভিংস যোগ হয়েছে</span>
-    <button type="button" class="undo-btn" onclick="undoBkashSave()">Undo</button>
-  </div>
-
-  <!-- Bottom Sheet Drawer for Adding Entries -->
-  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeEntrySheet()"></div>
-  <div class="bottom-sheet" id="entrySheet" role="dialog" aria-modal="true">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header">
-      <h3 class="sheet-title" id="sheetWalletTitle">নতুন হিসাব যোগ করুন</h3>
-      <button type="button" class="sheet-close" onclick="closeEntrySheet()" aria-label="Close">✕</button>
-    </div>
-
-    <div class="segmented-type" id="typeSegGroup">
-      <button type="button" class="seg-btn active-exp" id="btnExp" onclick="setType('expense')">➖ খরচ (Expense)</button>
-      <button type="button" class="seg-btn" id="btnDharExp" onclick="setType('dhar_expense')" style="display:none;">💸 ধার থেকে খরচ</button>
-      <button type="button" class="seg-btn" id="btnInc" onclick="setType('income')">➕ আয় / পাওয়া (In)</button>
-    </div>
-
-    <div class="sheet-grid">
-      <div>
-        <label class="field-label" for="amtInput">টাকার পরিমাণ (৳)</label>
-        <input type="number" id="amtInput" class="input-field num" placeholder="যেমন: 500" min="1" inputmode="numeric" />
-      </div>
-      <div>
-        <label class="field-label" for="catInput">খাত নির্বাচন</label>
-        <select id="catInput" class="input-field"></select>
-      </div>
-    </div>
-
-    <div class="sheet-grid">
-      <div>
-        <label class="field-label" for="noteInput">নোট (ঐচ্ছিক)</label>
-        <input type="text" id="noteInput" class="input-field" placeholder="কার থেকে / কী বাবদ" />
-      </div>
-      <div>
-        <label class="field-label" for="dateInput">তারিখ</label>
-        <input type="date" id="dateInput" class="input-field" />
-      </div>
-    </div>
-
-    <button type="button" class="sheet-submit" id="saveBtn" onclick="addEntry()">খরচ যোগ করুন</button>
-  </div>
-
-  <!-- Fixed Bottom App Navigation Bar -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-item active-mine" id="tabMine" onclick="switchWallet('mine')">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
-          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
-        </svg>
-        <span>আমার টাকা</span>
-      </button>
-
-      <button type="button" class="nav-item" id="tabDad" onclick="switchWallet('dad')">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-        <span>বাবার টাকা</span>
-      </button>
-
-      <button type="button" class="fab-add" onclick="openEntrySheet()" aria-label="নতুন এন্ট্রি যোগ করুন">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </button>
-
-      <button type="button" class="nav-item" id="tabDebt" onclick="switchWallet('debt')">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-        <span>ধার / বাকি</span>
-      </button>
-    </div>
-  </nav>
-
-  <script>
-    const STORAGE_KEY = "eshan_dual_money_tracker_v4";
-    const THEME_KEY = "eshan_dual_money_theme_v4";
-
-    const walletCategories = {
-      mine: {
-        expense: [
-          "বিকাশ সেভিংস (২,৫০০৳)",
-          "রিচার্জ / ইন্টারনেট",
-          "যাতায়াত",
-          "ওষুধ",
-          "বাজার",
-          "বোন",
-          "মা",
-          "বাবার হয়ে কিস্তি দেওয়া",
-          "অন্যান্য নিজস্ব খরচ"
-        ],
-        income: [
-          "টিউশন বেতন",
-          "অন্যান্য নিজস্ব আয়"
-        ]
-      },
-      dad: {
-        expense: [
-          "কিস্তি (রবি/বুধ)",
-          "বাজার",
-          "ওষুধ",
-          "পরিবারের খরচ",
-          "অন্যান্য পারিবারিক"
-        ],
-        income: [
-          "বাবার পাঠানো টাকা",
-          "অন্যান্য ফান্ড"
-        ]
-      },
-      debt: {
-        income: [
-          "Joya থেকে ধার",
-          "Friends থেকে ধার",
-          "মুদির দোকানে বাকি",
-          "অন্যান্য ধার"
-        ],
-        dhar_expense: [
-          "ধারের টাকা থেকে খরচ"
-        ],
-        expense: [
-          "Joya শোধ করা",
-          "Friends শোধ করা",
-          "মুদির দোকানে পরিশোধ",
-          "অন্যান্য ধার শোধ"
-        ]
-      }
-    };
-
-    let activeWallet = "mine";
-    let activeType = "expense";
-    let activeFilter = "all";
-    let showAllTx = false;
-    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let lastBkashEntryId = null;
-    let bkashUndoTimer = null;
-
-    const today = new Date().toISOString().split("T")[0];
-    document.getElementById("dateInput").value = today;
-
-    /* Theme Initialization & Toggle */
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem(THEME_KEY, theme);
-      const sun = document.getElementById("sunIcon");
-      const moon = document.getElementById("moonIcon");
-      const metaColor = document.getElementById("metaThemeColor");
-      if (theme === "dark") {
-        sun.style.display = "block";
-        moon.style.display = "none";
-        metaColor.setAttribute("content", "#161514");
-      } else {
-        sun.style.display = "none";
-        moon.style.display = "block";
-        metaColor.setAttribute("content", "#F9F8F6");
-      }
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(current === "dark" ? "light" : "dark");
-    }
-
-    (function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === "dark" || savedTheme === "light") {
-        applyTheme(savedTheme);
-      } else {
-        applyTheme("light");
-      }
-    })();
-
-    /* Bottom Sheet Controls */
-    function openEntrySheet() {
-      const sheetTitle = document.getElementById("sheetWalletTitle");
-      if (activeWallet === "mine") sheetTitle.textContent = "💼 আমার টাকা — নতুন এন্ট্রি";
-      else if (activeWallet === "dad") sheetTitle.textContent = "🏦 বাবার টাকা — নতুন এন্ট্রি";
-      else sheetTitle.textContent = "🤝 ধার / বাকি — নতুন এন্ট্রি";
-
-      document.getElementById("sheetBackdrop").classList.add("open");
-      document.getElementById("entrySheet").classList.add("open");
-      setTimeout(() => document.getElementById("amtInput").focus(), 220);
-    }
-
-    function closeEntrySheet() {
-      document.getElementById("sheetBackdrop").classList.remove("open");
-      document.getElementById("entrySheet").classList.remove("open");
-    }
-
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    }
-
-    function quickBkashSave() {
-      const currentMonth = today.slice(0, 7);
-      const alreadyAdded = entries.some(
-        e => e.wallet === "mine" &&
-             e.type === "expense" &&
-             e.category.includes("বিকাশ সেভিংস") &&
-             e.date.startsWith(currentMonth)
-      );
-
-      if (alreadyAdded) {
-        alert("এই মাসে already জমা হয়ে গেছে!");
-        return;
-      }
-
-      if (!confirm("এই মাসের ২,৫০০৳ বিকাশ সেভিংস যোগ করবো?")) {
-        return;
-      }
-
-      const newId = Date.now();
-      entries.unshift({
-        id: newId,
-        wallet: "mine",
-        type: "expense",
-        amount: 2500,
-        category: "বিকাশ সেভিংস (২,৫০০৳)",
-        note: "মাসিক বিকাশ সেভিংস",
-        date: today
-      });
-
-      persist();
-      if (activeWallet !== "mine") switchWallet("mine");
-      else renderAll();
-
-      lastBkashEntryId = newId;
-      const undoBar = document.getElementById("bkashUndoBar");
-      undoBar.style.display = "flex";
-
-      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
-      bkashUndoTimer = setTimeout(() => {
-        undoBar.style.display = "none";
-        lastBkashEntryId = null;
-      }, 5000);
-    }
-
-    function undoBkashSave() {
-      if (!lastBkashEntryId) return;
-
-      entries = entries.filter(e => e.id !== lastBkashEntryId);
-      persist();
-      renderAll();
-
-      if (bkashUndoTimer) clearTimeout(bkashUndoTimer);
-      document.getElementById("bkashUndoBar").style.display = "none";
-      lastBkashEntryId = null;
-    }
-
-    function switchWallet(w) {
-      activeWallet = w;
-      showAllTx = false;
-
-      if (w !== "debt" && activeFilter === "dhar_expense") {
-        activeFilter = "all";
-        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-        document.querySelector('.pill[data-f="all"]').classList.add("active");
-      }
-
-      const tabMine = document.getElementById("tabMine");
-      const tabDad = document.getElementById("tabDad");
-      const tabDebt = document.getElementById("tabDebt");
-
-      const cardMine = document.getElementById("cardMine");
-      const cardDad = document.getElementById("cardDad");
-      const cardDebt = document.getElementById("cardDebt");
-
-      const kistiBanner = document.getElementById("kistiBanner");
-      const debtBanner = document.getElementById("debtBanner");
-      const debtPersonCards = document.getElementById("debtPersonCards");
-      const activeSectionTitle = document.getElementById("activeSectionTitle");
-      const catTitle = document.getElementById("catTitle");
-      const pillInc = document.getElementById("pillInc");
-      const pillDharExp = document.getElementById("pillDharExp");
-      const pillExp = document.getElementById("pillExp");
-
-      tabMine.className = "nav-item" + (w === "mine" ? " active-mine" : "");
-      tabDad.className = "nav-item" + (w === "dad" ? " active-dad" : "");
-      tabDebt.className = "nav-item" + (w === "debt" ? " active-debt" : "");
-
-      cardMine.className = "wallet-card mine" + (w === "mine" ? " active-card-mine" : "");
-      cardDad.className = "wallet-card dad" + (w === "dad" ? " active-card-dad" : "");
-      cardDebt.className = "debt-overview-card" + (w === "debt" ? " active-card-debt" : "");
-
-      kistiBanner.style.display = w === "dad" ? "block" : "none";
-      debtBanner.style.display = w === "debt" ? "block" : "none";
-      debtPersonCards.style.display = w === "debt" ? "grid" : "none";
-
-      if (w === "mine") {
-        activeSectionTitle.textContent = "💼 আমার টাকার হিসাব";
-        catTitle.textContent = "আমার খরচের খাতসমূহ:";
-        pillInc.textContent = "শুধু আয়";
-        pillDharExp.style.display = "none";
-        pillExp.textContent = "শুধু খরচ";
-        setType("expense");
-      } else if (w === "dad") {
-        activeSectionTitle.textContent = "🏦 বাবার টাকার হিসাব";
-        catTitle.textContent = "বাবার টাকার খরচের খাতসমূহ:";
-        pillInc.textContent = "শুধু পাওয়া";
-        pillDharExp.style.display = "none";
-        pillExp.textContent = "শুধু খরচ";
-        setType("expense");
-      } else {
-        activeSectionTitle.textContent = "🤝 ধার / বাকির হিসাব";
-        catTitle.textContent = "ধার খরচ ও পরিশোধের হিসাব:";
-        pillInc.textContent = "ধার নেওয়া";
-        pillDharExp.style.display = "inline-block";
-        pillExp.textContent = "শোধ করা";
-        setType("income");
-      }
-
-      renderAll();
-    }
-
-    function setType(t) {
-      activeType = t;
-      const typeSegGroup = document.getElementById("typeSegGroup");
-      const btnExp = document.getElementById("btnExp");
-      const btnDharExp = document.getElementById("btnDharExp");
-      const btnInc = document.getElementById("btnInc");
-      const saveBtn = document.getElementById("saveBtn");
-
-      if (activeWallet === "debt") {
-        typeSegGroup.classList.add("three-cols");
-        btnDharExp.style.display = "block";
-        btnInc.textContent = "➕ ধার নেওয়া";
-        btnDharExp.textContent = "💸 ধার থেকে খরচ";
-        btnExp.textContent = "✔ শোধ করা";
-
-        btnInc.className = "seg-btn" + (t === "income" ? " active-inc" : "");
-        btnDharExp.className = "seg-btn" + (t === "dhar_expense" ? " active-dhar-exp" : "");
-        btnExp.className = "seg-btn" + (t === "expense" ? " active-exp" : "");
-
-        if (t === "income") {
-          saveBtn.textContent = "ধার / বাকি যোগ করুন";
-          saveBtn.style.background = "var(--inc)";
-        } else if (t === "dhar_expense") {
-          saveBtn.textContent = "ধার থেকে খরচ যোগ করুন";
-          saveBtn.style.background = "var(--debt-color)";
-        } else {
-          saveBtn.textContent = "পরিশোধ এন্ট্রি করুন";
-          saveBtn.style.background = "var(--exp)";
-        }
-      } else {
-        typeSegGroup.classList.remove("three-cols");
-        btnDharExp.style.display = "none";
-        btnInc.textContent = "➕ আয় / পাওয়া (In)";
-        btnExp.textContent = "➖ খরচ (Expense)";
-
-        if (t === "expense") {
-          btnExp.className = "seg-btn active-exp";
-          btnInc.className = "seg-btn";
-          saveBtn.textContent = "খরচ যোগ করুন";
-          saveBtn.style.background = "var(--exp)";
-        } else {
-          btnInc.className = "seg-btn active-inc";
-          btnExp.className = "seg-btn";
-          saveBtn.textContent = activeWallet === "dad" ? "পাওয়া টাকা যোগ করুন" : "আয় যোগ করুন";
-          saveBtn.style.background = "var(--inc)";
-        }
-      }
-
-      refreshCategoryDropdown();
-    }
-
-    function refreshCategoryDropdown() {
-      const sel = document.getElementById("catInput");
-      const list = walletCategories[activeWallet][activeType] || [];
-      sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join("");
-    }
-
-    function addEntry() {
-      const amt = parseFloat(document.getElementById("amtInput").value);
-      const cat = document.getElementById("catInput").value;
-      const note = document.getElementById("noteInput").value.trim();
-      const date = document.getElementById("dateInput").value || today;
-
-      if (isNaN(amt) || amt <= 0) {
-        alert("সঠিক টাকার পরিমাণ লিখুন!");
-        return;
-      }
-
-      entries.unshift({
-        id: Date.now(),
-        wallet: activeWallet,
-        type: activeType,
-        amount: amt,
-        category: cat,
-        note: note,
-        date: date
-      });
-
-      persist();
-      document.getElementById("amtInput").value = "";
-      document.getElementById("noteInput").value = "";
-      closeEntrySheet();
-      renderAll();
-    }
-
-    function deleteEntry(id) {
-      if (confirm("এই হিসাবটি মুছে ফেলতে চান?")) {
-        entries = entries.filter(e => e.id !== id);
-        persist();
-        renderAll();
-      }
-    }
-
-    function setFilter(f, el) {
-      activeFilter = f;
-      showAllTx = false;
-      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-      el.classList.add("active");
-      renderList();
-    }
-
-    function onSearchInput() {
-      showAllTx = false;
-      renderList();
-    }
-
-    function toggleShowAllTx() {
-      showAllTx = !showAllTx;
-      renderList();
-    }
-
-    function calcDebts() {
-      let joya = 0, frds = 0, mudir = 0, other = 0;
-      entries.forEach(e => {
-        if (e.wallet !== "debt") return;
-        if (e.type === "dhar_expense") return;
-        const delta = e.type === "income" ? e.amount : -e.amount;
-        if (e.category.includes("Joya")) joya += delta;
-        else if (e.category.includes("Friends")) frds += delta;
-        else if (e.category.includes("মুদির")) mudir += delta;
-        else other += delta;
-      });
-      const cJoya = Math.max(0, joya);
-      const cFrds = Math.max(0, frds);
-      const cMudir = Math.max(0, mudir);
-      const cOther = Math.max(0, other);
-      return {
-        joya: cJoya,
-        frds: cFrds,
-        mudir: cMudir,
-        other: cOther,
-        total: cJoya + cFrds + cMudir + cOther
-      };
-    }
-
-    function updateSummary() {
-      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0;
-      let debtInc = 0, debtDharExp = 0;
-      let bkashThisMonth = 0;
-      const currentMonth = today.slice(0, 7);
-
-      entries.forEach(e => {
-        if (e.wallet === "mine") {
-          if (e.type === "income") myInc += e.amount;
-          else {
-            myExp += e.amount;
-            if (e.category.includes("বিকাশ সেভিংস") && e.date.startsWith(currentMonth)) {
-              bkashThisMonth += e.amount;
-            }
-          }
-        } else if (e.wallet === "dad") {
-          if (e.type === "income") dadInc += e.amount;
-          else dadExp += e.amount;
-        } else if (e.wallet === "debt") {
-          if (e.type === "income") {
-            if (!e.category.includes("মুদির")) {
-              debtInc += e.amount;
-            }
-          } else if (e.type === "dhar_expense") {
-            debtDharExp += e.amount;
-          } else if (e.type === "expense") {
-            myExp += e.amount;
-          }
-        }
-      });
-
-      document.getElementById("myBal").textContent = (myInc - myExp).toLocaleString("en-IN") + "৳";
-      document.getElementById("myIncTxt").textContent = myInc.toLocaleString("en-IN") + "৳";
-      document.getElementById("myExpTxt").textContent = myExp.toLocaleString("en-IN") + "৳";
-
-      document.getElementById("dadBal").textContent = (dadInc - dadExp).toLocaleString("en-IN") + "৳";
-      document.getElementById("dadIncTxt").textContent = dadInc.toLocaleString("en-IN") + "৳";
-      document.getElementById("dadExpTxt").textContent = dadExp.toLocaleString("en-IN") + "৳";
-
-      document.getElementById("debtBal").textContent = (debtInc - debtDharExp).toLocaleString("en-IN") + "৳";
-      document.getElementById("debtIncTxt").textContent = debtInc.toLocaleString("en-IN") + "৳";
-      document.getElementById("debtDharExpTxt").textContent = debtDharExp.toLocaleString("en-IN") + "৳";
-
-      const debts = calcDebts();
-      document.getElementById("totalDebtDue").textContent = debts.total.toLocaleString("en-IN") + "৳";
-      document.getElementById("debtBreakdownShort").textContent =
-        `Joya: ${debts.joya.toLocaleString("en-IN")}৳ • Frds: ${debts.frds.toLocaleString("en-IN")}৳ • মুদি: ${debts.mudir.toLocaleString("en-IN")}৳ • অন্যান্য: ${debts.other.toLocaleString("en-IN")}৳`;
-
-      document.getElementById("dueJoya").textContent = debts.joya.toLocaleString("en-IN") + "৳";
-      document.getElementById("dueFrds").textContent = debts.frds.toLocaleString("en-IN") + "৳";
-      document.getElementById("dueMudir").textContent = debts.mudir.toLocaleString("en-IN") + "৳";
-      document.getElementById("dueOther").textContent = debts.other.toLocaleString("en-IN") + "৳";
-
-      const bkStatus = document.getElementById("bkashMonthStatus");
-      bkStatus.textContent = `এই মাসে জমা: ${bkashThisMonth.toLocaleString("en-IN")} / 2,500৳` + (bkashThisMonth >= 2500 ? " ✔ পূর্ণ" : "");
-      const pct = Math.min(100, Math.round((bkashThisMonth / 2500) * 100));
-      document.getElementById("bkashProgressFill").style.width = pct + "%";
-
-      const totals = {};
-      if (activeWallet === "debt") {
-        walletCategories.debt.dhar_expense.forEach(c => totals[c] = 0);
-        walletCategories.debt.expense.forEach(c => totals[c] = 0);
-        entries.forEach(e => {
-          if (e.wallet === "debt" && (e.type === "dhar_expense" || e.type === "expense")) {
-            totals[e.category] = (totals[e.category] || 0) + e.amount;
-          }
-        });
-      } else {
-        const expCats = walletCategories[activeWallet].expense;
-        expCats.forEach(c => totals[c] = 0);
-        entries.forEach(e => {
-          if (e.wallet === activeWallet && e.type === "expense") {
-            totals[e.category] = (totals[e.category] || 0) + e.amount;
-          }
-        });
-      }
-
-      document.getElementById("catSummary").innerHTML = Object.entries(totals)
-        .map(([c, v]) => `
-          <div class="cat-item">
-            <span>${c.replace(" (২,৫০০৳)", "")}</span>
-            <strong class="num">${v.toLocaleString("en-IN")}৳</strong>
-          </div>
-        `).join("");
-    }
-
-    function renderList() {
-      const box = document.getElementById("txList");
-      const seeMoreWrap = document.getElementById("seeMoreWrap");
-      const seeMoreBtn = document.getElementById("seeMoreBtn");
-      const q = document.getElementById("searchBox").value.trim().toLowerCase();
-
-      const filtered = entries.filter(e => {
-        if (e.wallet !== activeWallet) return false;
-        if (activeFilter !== "all" && e.type !== activeFilter) return false;
-        if (q) {
-          const mCat = e.category.toLowerCase().includes(q);
-          const mNote = (e.note || "").toLowerCase().includes(q);
-          if (!mCat && !mNote) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        box.innerHTML = `<div class="empty-state">এই সেকশনে এখনো কোনো এন্ট্রি নেই। নিচের <strong>+</strong> বাটনে ট্যাপ করে নতুন হিসাব যোগ করুন।</div>`;
-        seeMoreWrap.style.display = "none";
-        return;
-      }
-
-      if (filtered.length > 5) {
-        seeMoreWrap.style.display = "block";
-        const extraCount = filtered.length - 5;
-        seeMoreBtn.textContent = showAllTx
-          ? "See Less (কম দেখুন) ↑"
-          : `See More (আরও ${extraCount}টি দেখুন) ↓`;
-      } else {
-        seeMoreWrap.style.display = "none";
-      }
-
-      const visibleEntries = showAllTx ? filtered : filtered.slice(0, 5);
-
-      box.innerHTML = visibleEntries.map(e => {
-        const isInc = e.type === "income";
-        const isDharExp = e.type === "dhar_expense";
-        let sign = "-";
-        let badgeChar = "↗";
-        let cls = "exp";
-
-        if (activeWallet === "debt") {
-          if (isInc) {
-            sign = "ধার +";
-            badgeChar = "↙";
-            cls = "inc";
-          } else if (isDharExp) {
-            sign = "খরচ -";
-            badgeChar = "💸";
-            cls = "dhar-exp";
-          } else {
-            sign = "শোধ -";
-            badgeChar = "✔";
-            cls = "exp";
-          }
-        } else {
-          if (isInc) {
-            sign = "+";
-            badgeChar = "↙";
-            cls = "inc";
-          } else {
-            sign = "-";
-            badgeChar = "↗";
-            cls = "exp";
-          }
-        }
-
-        return `
-          <div class="tx-item">
-            <div class="tx-left">
-              <div class="tx-badge-icon ${cls}">${badgeChar}</div>
-              <div class="tx-meta">
-                <span class="tx-title">${e.category}</span>
-                <span class="tx-sub">${e.date}${e.note ? " • " + e.note : ""}</span>
-              </div>
-            </div>
-            <div class="tx-right">
-              <span class="tx-amt num ${cls}">${sign}${e.amount.toLocaleString("en-IN")}৳</span>
-              <button type="button" class="del-btn" onclick="deleteEntry(${e.id})" aria-label="Delete">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function copyBackup() {
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(entries))));
-      document.getElementById("restoreInput").value = encoded;
-      const msg = document.getElementById("statusMsg");
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(encoded).then(() => {
-          msg.style.color = "var(--inc)";
-          msg.textContent = "✔ ব্যাকআপ কোড কপি হয়েছে!";
-        });
-      }
-    }
-
-    function restoreData() {
-      const raw = document.getElementById("restoreInput").value.trim();
-      const msg = document.getElementById("statusMsg");
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (!Array.isArray(parsed)) throw new Error();
-        entries = parsed;
-        persist();
-        renderAll();
-        msg.style.color = "var(--inc)";
-        msg.textContent = "✔ হিসাব সফলভাবে রিস্টোর হয়েছে!";
-      } catch (err) {
-        msg.style.color = "var(--exp)";
-        msg.textContent = "❌ কোডটি সঠিক নয়!";
-      }
-    }
-
-    function copySummary() {
-      let myInc = 0, myExp = 0, dadInc = 0, dadExp = 0, debtInc = 0, debtDharExp = 0;
-      entries.forEach(e => {
-        if (e.wallet === "mine") e.type === "income" ? myInc += e.amount : myExp += e.amount;
-        else if (e.wallet === "dad") e.type === "income" ? dadInc += e.amount : dadExp += e.amount;
-        else if (e.wallet === "debt") {
-          if (e.type === "income" && !e.category.includes("মুদির")) debtInc += e.amount;
-          else if (e.type === "dhar_expense") debtDharExp += e.amount;
-          else if (e.type === "expense") myExp += e.amount;
-        }
-      });
-      const debts = calcDebts();
-      const text = [
-        "📊 Dual Fund & Debt Summary (ESHAN)",
-        `💼 আমার টাকা: আয় ${myInc}৳ | খরচ+শোধ ${myExp}৳ | ব্যালেন্স ${myInc - myExp}৳`,
-        `🏦 বাবার টাকা: পাওয়া ${dadInc}৳ | খরচ ${dadExp}৳ | ব্যালেন্স ${dadInc - dadExp}৳`,
-        `🤝 ধারের ব্যালেন্স: নেওয়া ${debtInc}৳ | খরচ ${debtDharExp}৳ | হাতে আছে ${debtInc - debtDharExp}৳`,
-        `📌 মোট বকেয়া: ${debts.total}৳ (Joya: ${debts.joya}৳, Frds: ${debts.frds}৳, মুদি: ${debts.mudir}৳, অন্যান্য: ${debts.other}৳)`
-      ].join("\n");
-      const msg = document.getElementById("statusMsg");
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => {
-          msg.style.color = "var(--inc)";
-          msg.textContent = "✔ সামারি রিপোর্ট কপি হয়েছে!";
-        });
-      }
-    }
-
-    function clearAll() {
-      if (entries.length === 0) return;
-      if (confirm("সব আয়-খরচ ও ধার/বাকির হিসাব মুছে ফেলতে চান?")) {
-        entries = [];
-        persist();
-        renderAll();
-      }
-    }
-
-    function renderAll() {
-      updateSummary();
-      renderList();
-    }
-
-    switchWallet("mine");
-  </script>
-</body>
-</html>
