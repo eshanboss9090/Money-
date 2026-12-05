@@ -1,219 +1,1348 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>শতদল সংঘ - দুর্গা পূজা ফান্ড</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>শতদল সংঘ — দুর্গা পূজা ফান্ড</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
-  body{background:#FFF6E9;color:#2b1a0a;padding-bottom:90px}
-  .top{background:linear-gradient(135deg,#8B0000,#C21807 55%,#FF6B00);color:#fff;padding:22px 16px 28px;border-radius:0 0 28px 28px;text-align:center;box-shadow:0 10px 30px rgba(139,0,0,.35)}
-  .top small{background:#FFD700;color:#7a0000;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px}
-  .top h1{font-size:34px;margin-top:10px}
-  .top p{opacity:.95;font-size:14px;margin-top:4px}
-  .view-badge{background:#fff;color:#8B0000;padding:6px 14px;border-radius:20px;font-weight:700;font-size:13px;display:inline-block;margin-top:10px}
-  .year-bar{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;background:rgba(255,255,255,.18);padding:8px;border-radius:20px}
-  .year-bar button{background:#FFD700;color:#7a0000;width:32px;height:32px;border-radius:50%;padding:0;font-size:18px;line-height:1}
-  .year-bar b{font-size:19px}
-  .wrap{max-width:480px;margin:-10px auto 0;padding:0 14px}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-  .card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.08);border:1px solid #FFE8B0}
-  .card b{font-size:12px;color:#888}.card h2{font-size:24px;margin-top:2px}
-  .section{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(0,0,0,.07);border:1px solid #FFE8B0}
-  .section h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-  .section h3 span{font-size:12px;background:#FFF0C2;padding:3px 9px;border-radius:20px}
-  input,select{width:100%;padding:12px;border:1.5px solid #FFE0A0;border-radius:12px;background:#FFFBF0;font-size:15px;outline:none;margin-bottom:10px}
-  .row{display:flex;gap:10px}.row>*{flex:1}
-  button{border:none;cursor:pointer;font-weight:700;border-radius:12px;padding:12px;font-size:15px}
-  .btn-main{width:100%;background:linear-gradient(90deg,#C21807,#FF6B00);color:#fff}
-  .btn-green{width:100%;background:#0a7a42;color:#fff;margin-top:8px}
-  .btn-outline{width:100%;background:#FFF0C2;color:#7a0000;margin-top:8px;border:1px dashed #FF6B00}
-  .btn-view{width:100%;background:#6a1b9a;color:#fff;margin-top:8px}
-  .member{border:1.5px solid #FFE8B0;border-radius:16px;padding:12px;margin-bottom:10px;background:linear-gradient(180deg,#fff,#FFFBF0)}
-  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FF6B00);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px}
-  .pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#E8F9EF;color:#0a7a42;font-weight:700}
-  .months{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .m{flex:1;min-width:70px;text-align:center;background:#fff;border:1px solid #FFE8B0;border-radius:10px;padding:6px 2px}
-  .m small{display:block;font-size:11px;color:#888}.m b{font-size:13px}.m.zero{opacity:.55}.m.zero b{color:#c21807}
-  .exp-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #FFE0A0;font-size:14px}
-  .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -5px 20px rgba(0,0,0,.1);padding:8px;z-index:99}
-  .tabs button{flex:1;background:transparent;color:#888;padding:10px 2px;font-size:12px}
-  .tabs button.active{background:#FFF0C2;color:#C21807}
-  .hidden{display:none}
-  .backup-box{background:#FFF8E1;border:1px dashed #FFB300;border-radius:12px;padding:10px;font-size:12px;word-break:break-all;margin-top:10px}
-  .report-box{background:#FFFBF0;border:1px solid #FFE8B0;border-radius:16px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6}
-  .report-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #FFE0A0}
-  .del{color:#c21807;background:none;padding:4px 8px;font-size:12px}
-  .footer{text-align:center;margin-top:18px;padding:16px 10px 4px;color:#999;font-size:12px;line-height:1.6}
-  .footer b{color:#8B0000;font-size:13px}
-  .footer .line{width:40px;height:2px;background:#FFD700;margin:6px auto;border-radius:2px}
-  @media print{ .tabs,.top,.no-print,.footer{display:none!important} body{padding:0} }
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-subtle: #F3F1EC;
+    --surface-hover: #ECE9E2;
+    --border: #E6E3DC;
+    --text: #1A1915;
+    --text-muted: #6E6B63;
+    --text-faint: #9C988E;
+    --accent: #C94A2C;
+    --accent-hover: #B23E22;
+    --accent-soft: rgba(201, 74, 44, 0.10);
+    --accent-border: rgba(201, 74, 44, 0.25);
+    --green: #15803D;
+    --green-soft: rgba(21, 128, 61, 0.10);
+    --green-border: rgba(21, 128, 61, 0.22);
+    --red: #B91C1C;
+    --red-soft: rgba(185, 28, 28, 0.09);
+    --red-border: rgba(185, 28, 28, 0.25);
+    --shadow-sm: 0 1px 2px rgba(26, 25, 21, 0.04);
+    --shadow-md: 0 4px 16px rgba(26, 25, 21, 0.06);
+    --shadow-lg: 0 12px 32px rgba(26, 25, 21, 0.12);
+    --header-bg: rgba(250, 249, 246, 0.88);
+    --nav-bg: rgba(255, 255, 255, 0.94);
+    --skeleton-base: #ECE9E1;
+    --skeleton-shine: #F7F5F0;
+  }
+
+  [data-theme="dark"] {
+    --bg: #191918;
+    --surface: #242422;
+    --surface-subtle: #2D2D2A;
+    --surface-hover: #353531;
+    --border: #363531;
+    --text: #F2F0EB;
+    --text-muted: #A3A098;
+    --text-faint: #737068;
+    --accent: #D95B3C;
+    --accent-hover: #E36B4D;
+    --accent-soft: rgba(217, 91, 60, 0.15);
+    --accent-border: rgba(217, 91, 60, 0.32);
+    --green: #34D399;
+    --green-soft: rgba(52, 211, 153, 0.13);
+    --green-border: rgba(52, 211, 153, 0.26);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.14);
+    --red-border: rgba(248, 113, 113, 0.30);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --header-bg: rgba(25, 25, 24, 0.88);
+    --nav-bg: rgba(36, 36, 34, 0.95);
+    --skeleton-base: #2B2B28;
+    --skeleton-shine: #363632;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Hind Siliguri', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 108px;
+    transition: background-color 0.22s ease, color 0.22s ease;
+    overflow-x: hidden;
+  }
+
+  .app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .app-bar-inner {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+    transition: all 0.2s ease;
+  }
+
+  .live-pill.connecting {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    border-color: var(--border);
+  }
+
+  .live-pill.offline {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: var(--red-border);
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulseDot 2s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    line-height: 1.3;
+    margin-top: 1px;
+  }
+
+  .year-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .year-pill button {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .year-pill button:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+
+  .year-pill span {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-subtle);
+  }
+
+  .icon-btn.admin-unlocked {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 14px 20px;
+  }
+
+  .meta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mode-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .mode-chip.is-admin {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+
+  .bento-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bento-hero::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--accent-border);
+    background: #FFFFFF;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(217, 91, 60, 0.18), var(--shadow-sm);
+  }
+
+  .footer-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto 12px;
+    border: 1.5px solid var(--accent-border);
+    background: #FFFFFF;
+    box-shadow: 0 4px 18px rgba(217, 91, 60, 0.22), var(--shadow-sm);
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-amount {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .alltime-pills {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .mini-stat-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .budget-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .budget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+
+  .budget-title {
+    color: var(--text-muted);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .edit-target-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .edit-target-btn:hover {
+    background: var(--accent-soft);
+  }
+
+  .budget-numbers {
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bento-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .bento-mini {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 11px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bento-mini-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .bento-mini-val {
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .val-green { color: var(--green); }
+  .val-red { color: var(--red); }
+  .val-neutral { color: var(--text); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 20px 0 10px;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .title-nowrap {
+    white-space: nowrap;
+  }
+
+  .count-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .search-filter-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .search-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input-box svg {
+    position: absolute;
+    left: 12px;
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .filter-chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .member-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease;
+  }
+
+  .member-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .member-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .member-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .member-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .member-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .total-pill {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-action-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .icon-action-sm.danger {
+    color: var(--red);
+    border-color: var(--red-border);
+    background: var(--red-soft);
+  }
+
+  .icon-action-sm.danger:hover {
+    background: #B91C1C;
+    color: #FFFFFF;
+  }
+
+  .icon-action-sm:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .month-cell {
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    user-select: none;
+    position: relative;
+  }
+
+  .month-cell.paid {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+  }
+
+  .month-cell.unpaid {
+    opacity: 0.72;
+  }
+
+  .admin-mode .month-cell {
+    cursor: pointer;
+  }
+
+  .admin-mode .month-cell:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .month-cell small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.2;
+  }
+
+  .month-cell strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .month-cell.paid strong {
+    color: var(--green);
+  }
+
+  .month-cell.unpaid strong {
+    color: var(--text-faint);
+  }
+
+  .history-toggle {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .history-toggle:hover {
+    background: var(--surface-hover);
+  }
+
+  .history-drawer {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .history-row:last-child {
+    border-bottom: none;
+  }
+
+  .month-deposit-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .cat-summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cat-pills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .cat-stat-chip {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .expense-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .exp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .exp-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .exp-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .exp-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .exp-amount {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+    margin-right: 2px;
+  }
+
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .danger-zone-card {
+    background: var(--surface);
+    border: 1px solid var(--red-border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .saas-input, .saas-select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .saas-input:focus, .saas-select:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.99);
+  }
+
+  .btn-danger {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--red-border);
+    background: var(--red-soft);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-danger:hover {
+    background: #B91C1C;
+    color: #FFFFFF;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-hover);
+  }
+
+  .report-preview-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    color: var(--text);
+    margin: 10px 0;
+  }
+
+  .leader-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .leader-row:last-child {
+    border-bottom: none;
+  }
+
+  .fab-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 78px;
+    z-index: 45;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(201, 74, 44, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+  }
+
+  .fab-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+  }
+
+  .fab-btn:active {
+    transform: scale(0.94);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-inner {
+    max-width: 520px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .bottom-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 12px 18px 26px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bottom-sheet.open {
+    transform: translateY(0);
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border);
+    margin: 0 auto 14px;
+  }
+
+  .sheet-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface-subtle);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .sheet-tab {
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .sheet-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .form-group {
+    margin-bottom: 11px;
+  }
+
+  .live-hint-box {
+    font-size: 12.5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .center-modal {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 95;
+    width: calc(100% - 32px);
+    max-width: 390px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    transform: translate(-50%, -46%) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .center-modal.open {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pin-input-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .pin-box {
+    width: 48px;
+    height: 54px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .pin-box:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .toast-container {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 110;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: calc(100% - 28px);
+    max-width: 440px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--text);
+    color: var(--bg);
+    padding: 11px 15px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toast.error {
+    background: #B91C1C;
+    color: #FFFFFF;
+  }
+
+  .toast.success {
+    background: #14532D;
+    color: #FFFFFF;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.35s infinite linear;
+    border-radius: 12px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .hidden { display: none !important; }
+
+  .footer {
+    text-align: center;
+    margin-top: 28px;
+    padding: 20px 12px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-faint);
+  }
+
+  .footer strong {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  @media print {
+    .app-bar, .bottom-nav, .fab-btn, .no-print, .footer { display: none !important; }
+    body { padding: 0; background: #fff; color: #000; }
+  }
 </style>
 </head>
 <body>
-<div class="top"><small>✦ দুর্গা পূজা • মাইক্রো ফান্ডিং ✦</small><h1>শতদল সংঘ</h1><p>সবাই মিলে, একটু একটু করে — মায়ের পূজার জন্য</p>
-<div id="viewBadge" class="hidden"><span class="view-badge">👀 শুধু দেখার মোড</span></div>
-<div id="status" style="margin-top:8px;font-size:12px;background:rgba(0,0,0,.25);display:inline-block;padding:4px 10px;border-radius:20px">⏳ Firebase কানেক্ট হচ্ছে...</div>
-<div class="year-bar"><button onclick="changeYear(-1)">‹</button><div><b id="yearLabel">২০২৬</b><br><small style="font-size:11px;opacity:.9">সাল পরিবর্তন করো</small></div><button onclick="changeYear(1)">›</button></div>
-</div>
-<div class="wrap">
-  <div class="cards">
-    <div class="card"><b>মোট জমা (<span class="yearTxt"></span>)</b><h2 id="totalJoma">৳ ০</h2></div>
-    <div class="card"><b>মোট খরচ</b><h2 id="totalKhoroch">৳ ০</h2></div>
-    <div class="card"><b>হাতে আছে</b><h2 id="hateAche">৳ ০</h2></div>
-    <div class="card"><b>মোট সদস্য</b><h2 id="totalMember">০ জন</h2></div>
-  </div>
-  <div id="tab-home">
-    <div class="section admin-only"><h3>💰 টাকা জমা দাও <span id="depositYearLabel"></span></h3><select id="selMember"></select><div class="row"><select id="selMonth"></select><input id="inpAmount" type="number" placeholder="কত টাকা?"></div><button class="btn-main" onclick="addDeposit()">+ জমা যোগ করো</button><p style="font-size:12px;color:#888;margin-top:8px;text-align:center">এই টাকাটা <b id="depositHint"></b> তে জমা হবে</p></div>
-    <div class="section"><h3>👥 সদস্যরা - <span id="memberYear"></span> <span id="memberCount"></span></h3><div id="memberList"></div></div>
-    <div class="section admin-only"><h3>➕ নতুন সদস্য</h3><input id="newName" placeholder="নাম লিখো"><input id="newMobile" placeholder="মোবাইল নম্বর"><button class="btn-green" onclick="addMember()">সদস্য যোগ করো</button></div>
-    <div class="section admin-only"><h3>👀 সবার জন্য শেয়ার</h3><button class="btn-view" onclick="makeViewLink()">👀 View লিংক বানাও</button><div id="viewLinkOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyViewLink()">লিংক কপি করো</button></div>
-  </div>
-  <div id="tab-khoroch" class="hidden">
-    <div class="section admin-only"><h3>🛍️ খরচ যোগ করো</h3><input id="expTitle" placeholder="কিসের খরচ?"><input id="expAmount" type="number" placeholder="কত টাকা?"><button class="btn-main" onclick="addExpense()">খরচ যোগ করো</button></div>
-    <div class="section"><h3>📋 খরচের তালিকা</h3><div id="expList"></div></div>
-  </div>
-  <div id="tab-report" class="hidden">
-    <div class="section no-print"><h3>📊 মাসের রিপোর্ট</h3><div class="row"><select id="reportMonth"></select><select id="reportYear"></select></div><button class="btn-main" onclick="makeReport()">রিপোর্ট দেখো</button></div>
-    <div class="section"><h3>📄 রিপোর্ট <span id="reportTitle">এই মাস</span></h3><div id="reportBox" class="report-box">এখনো রিপোর্ট বানানো হয় নাই।</div><div id="reportList"></div><div class="no-print"><button class="btn-green" onclick="shareWhatsApp()">📲 WhatsApp এ পাঠাও</button><button class="btn-outline" onclick="window.print()">🖨️ প্রিন্ট / PDF করো</button></div></div>
-    <div class="section"><h3>🏆 <span id="yearBestTitle"></span> এর সেরা</h3><div id="yearList"></div></div>
-  </div>
-  <div id="tab-backup" class="hidden">
-    <div class="section admin-only"><h3>💾 ব্যাকআপ ও রিস্টোর</h3><button class="btn-main" onclick="makeBackup()">ব্যাকআপ কোড বানাও</button><div id="backupOut" class="backup-box hidden"></div><button class="btn-outline" onclick="copyBackup()">কোড কপি করো</button><hr style="margin:14px 0;border:none;border-top:1px dashed #ddd"><input id="restoreInput" placeholder="আগের ব্যাকআপ কোড পেস্ট করো"><button class="btn-green" onclick="restoreBackup()">রিস্টোর করো</button></div>
-    <div class="section" style="text-align:center"><p style="font-size:22px">🙏</p><b>Idea & Developed by</b><h3 style="justify-content:center;color:#8B0000">Nripati Talukder Eshan</h3><p style="font-size:12px;color:#999">শতদল সংঘের জন্য ভালোবাসা দিয়ে বানানো</p></div>
-  </div>
-  <div class="footer"><div class="line"></div>❤️ শতদল সংঘ<br><b>Prepared by Nripati Talukder Eshan</b><br>Made with love for Maa Durga</div>
-</div>
-<div class="tabs">
-  <button id="tb-home" class="active" onclick="showTab('home')">🏠 হোম</button>
-  <button id="tb-khoroch" onclick="showTab('khoroch')">🛍️ খরচ</button>
-  <button id="tb-report" onclick="showTab('report')">📊 রিপোর্ট</button>
-  <button id="tb-backup" onclick="showTab('backup')">💾 ব্যাকআপ</button>
-</div>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyD5k6IpgYOZy-g6Ms2k96fzNpWGO58Rrq0",
-  authDomain: "shatadal-sangha.firebaseapp.com",
-  databaseURL: "https://shatadal-sangha-default-rtdb.firebaseio.com",
-  projectId: "shatadal-sangha",
-  storageBucket: "shatadal-sangha.firebasestorage.app",
-  messagingSenderId: "908126997649",
-  appId: "1:908126997649:web:3226a6e1c27936580c0330"
-};
-firebase.initializeApp(firebaseConfig);
-const dbRef = firebase.database().ref('shatadal_v2_data');
-let isView = window.location.hash.includes('view=1') || window.location.hash.includes('v=');
-let data = {members:[], expenses:[]};
-let firebaseReady = false;
 
-dbRef.on('value', (snap)=>{
-  let val = snap.val();
-  if(val){
-    if(!val.members) val.members=[];
-    if(!val.expenses) val.expenses=[];
-    data = val;
-  }
-  firebaseReady = true;
-  document.getElementById('status').innerText = '🟢 LIVE • Firebase Connected';
-  render();
-}, (err)=>{
-  document.getElementById('status').innerText = '🔴 Firebase Error: ' + err.message;
-  alert('Firebase Rules এ সমস্যা! Rules এ .read/.write true করে Publish দাও। Error: '+err.message);
-});
+<div id="toastContainer" class="toast-container"></div>
 
-let currentYear = new Date().getFullYear();
-const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
-const bn = n => Number(n||0).toLocaleString('bn-BD');
-let lastReportText = ""; let lastViewLink = "";
-function save(){
-  if(isView) return;
-  // Firebase এ সেভ, এরর হলে দেখাবে
-  dbRef.set(data).then(()=>{ console.log('Saved OK'); }).catch(e=>{ alert('সেভ হয় নাই! Rules ঠিক করো: '+e.message); });
-  // সাথে সাথে স্ক্রিনেও দেখাও, Firebase এর জন্য অপেক্ষা করো না
-  render();
-}
-function showTab(t){ ['home','khoroch','report','backup'].forEach(x=>{ document.getElementById('tab-'+x).classList.toggle('hidden', x!==t); document.getElementById('tb-'+x).classList.toggle('active', x===t); }); }
-function changeYear(d){ currentYear+=d; render(); }
-function addMember(){
-  if(isView) return;
-  let n=document.getElementById('newName').value.trim(), m=document.getElementById('newMobile').value.trim();
-  if(!n) return alert('নাম দাও ভাই!');
-  if(!data.members) data.members=[];
-  data.members.push({id:Date.now(), name:n, mobile:m, deposits:[]});
-  document.getElementById('newName').value=''; document.getElementById('newMobile').value='';
-  save(); alert(n+' যোগ হয়ে গেছে!');
-}
-function addDeposit(){
-  if(isView) return;
-  let mid=document.getElementById('selMember').value, mon=document.getElementById('selMonth').value, amt=parseFloat(document.getElementById('inpAmount').value);
-  if(!mid) return alert('আগে সদস্য যোগ করো!');
-  if(!amt) return alert('টাকার পরিমাণ দাও!');
-  let mem=data.members.find(x=>String(x.id)===String(mid));
-  if(!mem) return alert('সদস্য পাওয়া যায় নাই, আবার চেষ্টা করো');
-  if(!mem.deposits) mem.deposits=[];
-  mem.deposits.push({month:mon, year:currentYear, amount:amt, date:new Date().toLocaleDateString('bn-BD')});
-  document.getElementById('inpAmount').value=''; save(); alert(mem.name+' এর '+mon+' এ ৳'+bn(amt)+' যোগ হলো!');
-}
-function addExpense(){ if(isView) return; let t=document.getElementById('expTitle').value.trim(), a=parseFloat(document.getElementById('expAmount').value); if(!t||!a) return alert('নাম আর টাকা দুইটাই দাও'); if(!data.expenses) data.expenses=[]; data.expenses.push({title:t, amount:a, year:currentYear, date:new Date().toLocaleDateString('bn-BD')}); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; save(); }
-function deleteMember(id){ if(isView) return; if(!confirm('মুছবে?')) return; data.members=data.members.filter(x=>String(x.id)!==String(id)); save(); }
-function makeViewLink(){ let base=window.location.origin + window.location.pathname; lastViewLink=base+'#view=1'; let box=document.getElementById('viewLinkOut'); box.classList.remove('hidden'); box.innerText=lastViewLink; }
-function copyViewLink(){ if(!lastViewLink) return alert('আগে লিংক বানাও'); navigator.clipboard.writeText(lastViewLink); alert('লিংক কপি হয়ে গেছে!'); }
-function makeReport(){
-  let mon=document.getElementById('reportMonth').value; let yr=parseInt(document.getElementById('reportYear').value);
-  let totalMonth=0; let lines=[];
-  data.members.forEach(m=>{ let s=(m.deposits||[]).filter(d=>d.month===mon && (d.year||2026)==yr).reduce((a,d)=>a+d.amount,0); totalMonth+=s; lines.push({name:m.name, amt:s}); });
-  let totalJomaYear=0; data.members.forEach(m=>(m.deposits||[]).filter(d=>(d.year||2026)==yr).forEach(d=>totalJomaYear+=d.amount));
-  let totalJomaAll=0; data.members.forEach(m=>(m.deposits||[]).forEach(d=>totalJomaAll+=d.amount));
-  let totalKhoroch=(data.expenses||[]).reduce((s,e)=>s+e.amount,0);
-  document.getElementById('reportTitle').innerText=mon+' '+bn(yr);
-  let txt=`🙏 শতদল সংঘ - ${mon} ${bn(yr)} এর রিপোর্ট\n━━━━━━━━━━━━\nএই মাসে জমা: ৳${bn(totalMonth)}\n${bn(yr)} সালে মোট জমা: ৳${bn(totalJomaYear)}\nমোট জমা: ৳${bn(totalJomaAll)}\nমোট খরচ: ৳${bn(totalKhoroch)}\nহাতে আছে: ৳${bn(totalJomaAll-totalKhoroch)}\n━━━━━━━━━━━━\nকে কত দিলো:\n`;
-  lines.forEach(l=>{ txt+=`${l.amt>0?'✅':'❌'} ${l.name} - ৳${bn(l.amt)}${l.amt===0?' (দেয় নাই)':''}\n`; });
-  txt+=`\n❤️ শতদল সংঘ\nPrepared by Nripati Talukder Eshan`;
-  lastReportText=txt; document.getElementById('reportBox').innerText=txt;
-  document.getElementById('reportList').innerHTML=lines.map(l=>`<div class="report-row"><span>${l.amt>0?'✅':'❌'} ${l.name}</span><b style="color:${l.amt>0?'#0a7a42':'#c21807'}">৳${bn(l.amt)}</b></div>`).join('');
-}
-function shareWhatsApp(){ if(!lastReportText) return alert('আগে রিপোর্ট বানাও!'); window.open('https://wa.me/?text='+encodeURIComponent(lastReportText),'_blank'); }
-function render(){
-  if(isView){ document.getElementById('viewBadge').classList.remove('hidden'); document.querySelectorAll('.admin-only').forEach(e=>e.classList.add('hidden')); document.getElementById('tb-backup').style.display='none'; }
-  document.getElementById('yearLabel').innerText=bn(currentYear);
-  document.querySelectorAll('.yearTxt').forEach(e=>e.innerText=bn(currentYear));
-  let dh=document.getElementById('depositYearLabel'); if(dh) dh.innerText=bn(currentYear);
-  document.getElementById('memberYear').innerText=bn(currentYear);
-  document.getElementById('yearBestTitle').innerText=bn(currentYear);
-  let sel=document.getElementById('selMember'); let oldSel=sel.value;
-  sel.innerHTML=data.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('') || '<option value="">কোনো সদস্য নাই</option>';
-  if(oldSel) sel.value=oldSel;
-  let cur=new Date().getMonth();
-  let sm=document.getElementById('selMonth'); if(!sm.dataset.done){ sm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join(''); sm.dataset.done='1'; }
-  let rm=document.getElementById('reportMonth'); if(!rm.dataset.done){ rm.innerHTML=months.map((m,i)=>`<option value="${m}" ${i===cur?'selected':''}>${m}</option>`).join(''); rm.dataset.done='1'; }
-  let ry=document.getElementById('reportYear'); if(!ry.dataset.done){ let years=[2024,2025,2026,2027,2028,2029,2030]; ry.innerHTML=years.map(y=>`<option value="${y}" ${y===currentYear?'selected':''}>${bn(y)}</option>`).join(''); ry.dataset.done='1'; }
-  let totalJomaYear=0; data.members.forEach(m=>(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).forEach(d=>totalJomaYear+=d.amount));
-  let totalKhoroch=(data.expenses||[]).reduce((s,e)=>s+e.amount,0);
-  let totalJomaAll=0; data.members.forEach(m=>(m.deposits||[]).forEach(d=>totalJomaAll+=d.amount));
-  document.getElementById('totalJoma').innerText='৳ '+bn(totalJomaYear);
-  document.getElementById('totalKhoroch').innerText='৳ '+bn(totalKhoroch);
-  document.getElementById('hateAche').innerText='৳ '+bn(totalJomaAll-totalKhoroch);
-  document.getElementById('totalMember').innerText=bn(data.members.length)+' জন';
-  document.getElementById('memberCount').innerText=data.members.length+' জন';
-  let selMon=document.getElementById('selMonth').value || months[cur];
-  document.getElementById('depositHint').innerText=selMon+' '+bn(currentYear);
-  let list=document.getElementById('memberList');
-  list.innerHTML=!data.members.length?'<p style="text-align:center;color:#999">এখনো কেউ নাই। নিচে সদস্য যোগ করো।</p>':data.members.map(m=>{
-    let totalYear=(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0);
-    let monthHtml=months.map(mo=>{ let sum=(m.deposits||[]).filter(d=>d.month===mo && (d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0); return `<div class="m ${sum===0?'zero':''}"><small>${mo}</small><b>৳${bn(sum)}</b></div>`; }).join('');
-    return `<div class="member"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.name.charAt(0)}</div><div><h4>${m.name}</h4><p>📞 ${m.mobile||'নম্বর নাই'} • ${bn(currentYear)} তে মোট: ৳${bn(totalYear)}</p></div></div><div><span class="pill">৳${bn(totalYear)}</span>${isView?'':'<br><button class="del" onclick="deleteMember('+m.id+')">মুছো</button>'}</div></div><div class="months">${monthHtml}</div></div>`;
-  }).join('');
-  let el=document.getElementById('expList'); el.innerHTML=!(data.expenses||[]).length?'<p style="color:#999;text-align:center">কোনো খরচ নাই</p>':data.expenses.map(e=>`<div class="exp-item"><div><b>${e.title}</b><br><small>${e.date} • ${bn(e.year||2026)}</small></div><b style="color:#c21807">- ৳${bn(e.amount)}</b></div>`).reverse().join('');
-  let yearData=data.members.map(m=>({name:m.name, total:(m.deposits||[]).filter(d=>(d.year||2026)==currentYear).reduce((s,d)=>s+d.amount,0)})).sort((a,b)=>b.total-a.total);
-  document.getElementById('yearList').innerHTML=!yearData.length?'<p style="color:#999">কেউ নাই</p>':yearData.map((y,i)=>`<div class="report-row"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'👤'} ${y.name}</span><b>৳${bn(y.total)}</b></div>`).join('');
-}
-function makeBackup(){ if(isView) return; let code=btoa(unescape(encodeURIComponent(JSON.stringify(data)))); let box=document.getElementById('backupOut'); box.classList.remove('hidden'); box.innerText=code; }
-function copyBackup(){ let t=document.getElementById('backupOut').innerText; if(!t) return alert('আগে ব্যাকআপ কোড বানাও'); navigator.clipboard.writeText(t); alert('কপি হয়ে গেছে!'); }
-function restoreBackup(){ try{ let code=document.getElementById('restoreInput').value.trim(); data=JSON.parse(decodeURIComponent(escape(atob(code)))); save(); alert('সব ফিরে আসছে!'); }catch(e){ alert('কোডটা ভুল!'); } }
-render();
-</script>
-</body>
-</html>
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <div class="brand-wrap">
+      <img src="./hero-durga.jpg" alt="শতদল সংঘ" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-group">
+        <div class="brand-title-row">
+          <span class="brand-title">শতদল সংঘ</span>
+          <span id="liveBadge" class="live-pill connecting"><span class="live-dot"></span><span id="liveStatusText">Sync</span></span>
+        </div>
+        <span class="brand-sub">দুর্গা পূজা মাইক্রো ফান্ডিং</span>
+      </div>
+    </div>
+
+    <div class="year-pill">
+      <button onclick="changeYear(-1)" aria-label="Previous Year">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="yearLabel">২০২৬</span>
+      <button onclick="changeYear(1)" aria-label="Next Year">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle Theme" title="থিম পরিবর্তন">
+        <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button class="icon-btn" id="adminLockBtn" onclick="handleLockClick()" aria-label="Admin Lock" title="অ্যাডমিন আনলক">
+        <svg id="lockIconClosed" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg id="lockIconOpen" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
