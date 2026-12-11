@@ -864,4 +864,359 @@
     </div>
 
     <div class="grid" id="trackerGrid"></div>
-    
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <p class="card-title">নোট ও কয়েন অনুযায়ী হিসাব</p>
+          <p class="card-subtitle">যেকোনো কার্ডে ট্যাপ করলে ওই নোটের ঘর ফিল্টার হবে</p>
+        </div>
+      </div>
+      <div class="denom-list" id="denomSummary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <p class="card-title">Backup & Restore</p>
+        <span class="timestamp-badge" id="lastSavedText">নতুন</span>
+      </div>
+      <p class="backup-desc">মাঝেমধ্যে ব্যাকআপ কোড কপি করে WhatsApp বা Notes-এ সেভ রাখুন, যাতে ব্রাউজার ডেটা মুছে গেলেও ফিরে পান।</p>
+      <div class="backup-row">
+        <button type="button" class="backup-btn" onclick="copyBackupCode()">📋 Copy Backup Code</button>
+      </div>
+      <div class="backup-row" style="margin-bottom:0;">
+        <input type="text" id="backupInput" class="restore-input" placeholder="ব্যাকআপ কোড এখানে পেস্ট করুন..." />
+        <button type="button" class="restore-btn" onclick="restoreBackupCode()">Restore</button>
+      </div>
+      <p class="status-msg" id="backupStatus"></p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="reset-btn" onclick="resetTracker()">সব রিসেট করুন</button>
+      <span class="footer-text">Prepared by ESHAN</span>
+    </div>
+  </div>
+
+  <div class="toast" id="undoToast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg">আপডেট হয়েছে</span>
+    <button type="button" class="undo-btn" onclick="undoLastAction()">Undo</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "eshan_10k_savings_tracker_v2";
+    const THEME_KEY = "eshan_10k_savings_theme_v1";
+    const $ = id => document.getElementById(id);
+
+    const denominations = [
+      { value: 500, count: 3 },
+      { value: 200, count: 12 },
+      { value: 100, count: 21 },
+      { value: 50, count: 30 },
+      { value: 20, count: 50 },
+      { value: 10, count: 80 },
+      { value: 5, count: 100 },
+      { value: 2, count: 60 },
+      { value: 1, count: 80 }
+    ];
+
+    const items = [];
+    let idx = 0;
+    denominations.forEach(d => {
+      for (let i = 0; i < d.count; i++) items.push({ id: idx++, value: d.value });
+    });
+
+    const savedData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"checked":[],"extra":0}');
+    let checkedIds = new Set(savedData.checked || []);
+    let extraAmount = Number(savedData.extra || 0);
+    let lastUpdated = savedData.updatedAt || null;
+    let activeFilter = "all";
+    let hideCompleted = false;
+    let undoSnapshot = null;
+    let toastTimer = null;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      $("themeToggleBtn").textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      $("metaThemeColor").setAttribute("content", theme === "dark" ? "#191918" : "#F5F4EF");
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    const pulseHaptic = () => navigator.vibrate && navigator.vibrate(12);
+
+    function captureSnapshot() {
+      undoSnapshot = { checked: [...checkedIds], extra: extraAmount, updatedAt: lastUpdated };
+    }
+
+    function showUndoToast(message) {
+      $("toastMsg").textContent = message;
+      $("undoToast").classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("undoToast").classList.remove("show"), 4500);
+    }
+
+    function persistStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        checked: [...checkedIds],
+        extra: extraAmount,
+        updatedAt: lastUpdated
+      }));
+    }
+
+    function saveState() {
+      lastUpdated = new Date().toISOString();
+      persistStorage();
+    }
+
+    function undoLastAction() {
+      if (!undoSnapshot) return;
+      checkedIds = new Set(undoSnapshot.checked);
+      extraAmount = undoSnapshot.extra;
+      lastUpdated = undoSnapshot.updatedAt;
+      undoSnapshot = null;
+      $("undoToast").classList.remove("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      persistStorage();
+      pulseHaptic();
+      renderGrid();
+      updateStats();
+    }
+
+    function formatLastSaved(iso) {
+      if (!iso) return "নতুন";
+      const d = new Date(iso);
+      return isNaN(d) ? "সেভড" : "আপডেট: " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function adjustExtra(delta) {
+      const next = Math.max(0, extraAmount + delta);
+      if (next === extraAmount) return;
+      captureSnapshot();
+      extraAmount = next;
+      pulseHaptic();
+      saveState();
+      updateStats();
+      showUndoToast(delta > 0 ? `Extra +${delta}৳ যোগ হয়েছে` : `Extra ${delta}৳ কমানো হয়েছে`);
+    }
+
+    function addCustomExtra() {
+      const input = $("customExtraInput");
+      const val = parseInt(input.value, 10);
+      if (!isNaN(val) && val > 0) {
+        captureSnapshot();
+        extraAmount += val;
+        input.value = "";
+        pulseHaptic();
+        saveState();
+        updateStats();
+        showUndoToast(`Extra +${val}৳ যোগ হয়েছে`);
+      }
+    }
+
+    function smartDeposit() {
+      const input = $("smartDepositInput");
+      const amount = parseInt(input.value, 10);
+      if (isNaN(amount) || amount <= 0) return;
+      captureSnapshot();
+      let rem = amount;
+      let count = 0;
+      for (let i = 0; i < items.length && rem > 0; i++) {
+        if (!checkedIds.has(items[i].id) && items[i].value <= rem) {
+          checkedIds.add(items[i].id);
+          rem -= items[i].value;
+          count++;
+        }
+      }
+      if (rem > 0) extraAmount += rem;
+      input.value = "";
+      pulseHaptic();
+      saveState();
+      renderGrid();
+      updateStats();
+      const parts = [];
+      if (count > 0) parts.push(`${count}টি ঘর`);
+      if (rem > 0) parts.push(`Extra ${rem}৳`);
+      const detail = parts.join(" + ");
+      $("smartFeedback").textContent = `✔ ${amount}৳ জমা হয়েছে (${detail})`;
+      showUndoToast(`স্মার্ট জমা ${amount}৳ (${detail})`);
+    }
+    function updateStats() {
+      let gridSaved = 0;
+      checkedIds.forEach(id => { if (items[id]) gridSaved += items[id].value; });
+      const totalSaved = gridSaved + extraAmount;
+      const goal = 10000;
+      const remaining = Math.max(0, goal - totalSaved);
+      const rawPct = Math.min(100, (totalSaved / goal) * 100);
+      const pct = rawPct.toFixed(1).replace(/\.0$/, "");
+
+      $("savedAmount").textContent = totalSaved.toLocaleString("en-IN") + "৳";
+      $("remainingAmount").textContent = remaining.toLocaleString("en-IN") + "৳";
+      $("boxCount").textContent = `${checkedIds.size} / ${items.length}`;
+      $("gridOnlyText").textContent = gridSaved.toLocaleString("en-IN") + "৳";
+      $("extraOnlyText").textContent = extraAmount.toLocaleString("en-IN") + "৳";
+      $("extraBadge").textContent = "Extra: " + extraAmount.toLocaleString("en-IN") + "৳";
+      $("progressBar").style.width = `${rawPct}%`;
+      $("percentText").textContent = `${pct}% সম্পন্ন`;
+      $("lastSavedText").textContent = formatLastSaved(lastUpdated);
+
+      [0, 2500, 5000, 7500, 10000].forEach(ms => {
+        const el = $("ms" + ms);
+        if (el) el.classList.toggle("reached", totalSaved >= ms && ms > 0);
+      });
+
+      $("denomSummary").innerHTML = denominations.map(d => {
+        const done = items.filter(it => it.value === d.value && checkedIds.has(it.id)).length;
+        const dPct = Math.round((done / d.count) * 100);
+        const activeCls = activeFilter === String(d.value) ? " active-denom" : "";
+        return `<button type="button" class="denom-item${activeCls}" onclick="selectDenomFromSummary('${d.value}')">
+          <div class="denom-top"><span>${d.value}৳</span><span>${done}/${d.count}</span></div>
+          <div class="denom-sub">${(done * d.value).toLocaleString("en-IN")} / ${(d.count * d.value).toLocaleString("en-IN")}৳</div>
+          <div class="denom-bar-wrap"><div class="denom-bar-fill" style="width:${dPct}%"></div></div>
+        </button>`;
+      }).join("");
+    }
+
+    function renderGrid() {
+      const gridEl = $("trackerGrid");
+      gridEl.innerHTML = "";
+      const scoped = items.filter(it => activeFilter === "all" || String(it.value) === activeFilter);
+      const remCount = scoped.filter(it => !checkedIds.has(it.id)).length;
+      $("gridViewHint").textContent = `বাকি আছে: ${remCount}টি ঘর`;
+      const visible = hideCompleted ? scoped.filter(it => !checkedIds.has(it.id)) : scoped;
+
+      if (visible.length === 0) {
+        gridEl.innerHTML = `<div class="empty-grid-state"><p>🎉 এই ক্যাটাগরির সব ঘর সম্পন্ন হয়েছে!</p><button type="button" class="secondary-btn" onclick="toggleHideCompleted()">সব ঘর দেখান</button></div>`;
+        return;
+      }
+
+      visible.forEach(item => {
+        const isChecked = checkedIds.has(item.id);
+        const box = document.createElement("div");
+        box.className = "box" + (isChecked ? " checked" : "");
+        box.innerHTML = `<span class="box-indicator">${isChecked ? "✓" : ""}</span><span>${item.value}৳</span>`;
+        box.addEventListener("click", () => {
+          captureSnapshot();
+          const willCheck = !checkedIds.has(item.id);
+          willCheck ? checkedIds.add(item.id) : checkedIds.delete(item.id);
+          pulseHaptic();
+          saveState();
+          renderGrid();
+          updateStats();
+          showUndoToast(willCheck ? `${item.value}৳ ঘর সম্পন্ন হয়েছে` : `${item.value}৳ ঘর আনচেক হয়েছে`);
+        });
+        gridEl.appendChild(box);
+      });
+    }
+
+    function toggleHideCompleted() {
+      hideCompleted = !hideCompleted;
+      $("hideCompletedBtn").classList.toggle("active", hideCompleted);
+      $("hideToggleIcon").textContent = hideCompleted ? "🙈" : "👁️";
+      $("hideToggleLabel").textContent = hideCompleted ? "সব ঘর দেখান" : "শুধু বাকি ঘর";
+      renderGrid();
+    }
+
+    function selectDenomFromSummary(val) {
+      activeFilter = activeFilter === val ? "all" : val;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+      });
+      renderGrid();
+      updateStats();
+      $("filterBar").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyBackupCode() {
+      const payload = JSON.stringify({ c: [...checkedIds], e: extraAmount, u: lastUpdated });
+      const encoded = btoa(payload);
+      const input = $("backupInput");
+      const status = $("backupStatus");
+      input.value = encoded;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(encoded).then(() => {
+          status.style.color = "var(--success)";
+          status.textContent = "✔ ব্যাকআপ কোড কপি হয়েছে! নিরাপদ কোথাও পেস্ট করে রাখুন।";
+        }).catch(() => {
+          input.select();
+          document.execCommand("copy");
+          status.style.color = "var(--success)";
+          status.textContent = "✔ বক্স থেকে কোডটি কপি করে রাখুন।";
+        });
+      } else {
+        input.select();
+        document.execCommand("copy");
+        status.style.color = "var(--success)";
+        status.textContent = "✔ বক্স থেকে কোডটি কপি করে রাখুন।";
+      }
+    }
+
+    function restoreBackupCode() {
+      const raw = $("backupInput").value.trim();
+      const status = $("backupStatus");
+      if (!raw) {
+        status.style.color = "var(--danger)";
+        status.textContent = "⚠ আগে ব্যাকআপ কোডটি বক্সে পেস্ট করুন।";
+        return;
+      }
+
+      try {
+        const decoded = JSON.parse(atob(raw));
+        if (!Array.isArray(decoded.c)) throw new Error("Invalid format");
+        captureSnapshot();
+        const validIds = decoded.c.filter(id => Number.isInteger(id) && id >= 0 && id < items.length);
+        checkedIds = new Set(validIds);
+        extraAmount = Math.max(0, Number(decoded.e) || 0);
+        saveState();
+        renderGrid();
+        updateStats();
+        status.style.color = "var(--success)";
+        status.textContent = "✔ সফলভাবে আগের সব হিসাব রিস্টোর হয়েছে!";
+        showUndoToast("ব্যাকআপ থেকে হিসাব রিস্টোর হয়েছে");
+      } catch (err) {
+        status.style.color = "var(--danger)";
+        status.textContent = "❌ কোডটি সঠিক নয়! সম্পূর্ণ ব্যাকআপ কোডটি পেস্ট করুন।";
+      }
+    }
+
+    $("filterBar").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      activeFilter = e.target.dataset.filter;
+      renderGrid();
+      updateStats();
+    });
+
+    $("smartDepositInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") smartDeposit();
+    });
+
+    $("customExtraInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addCustomExtra();
+    });
+
+    function resetTracker() {
+      if (checkedIds.size === 0 && extraAmount === 0) return;
+      if (confirm("তুমি কি নিশ্চিত যে সব টিক মার্ক এবং বাড়তি হিসাব মুছে নতুন করে শুরু করতে চাও?")) {
+        captureSnapshot();
+        checkedIds.clear();
+        extraAmount = 0;
+        saveState();
+        renderGrid();
+        updateStats();
+        $("backupStatus").textContent = "";
+        $("smartFeedback").textContent = "";
+        showUndoToast("সব হিসাব রিসেট হয়েছে");
+      }
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    renderGrid();
+    updateStats();
+  </script>
+</body>
+</html>
