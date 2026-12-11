@@ -690,3 +690,178 @@
       margin: 6px 0 0;
       min-height: 16px;
     }
+.actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .reset-btn {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .footer-text {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 130%);
+      width: calc(100% - 24px);
+      max-width: 536px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-msg {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .undo-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .reset-btn:active,
+    .undo-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="top-row">
+        <div class="brand-group">
+          <h1 class="title">10,000৳ Savings Tracker</h1>
+          <span class="owner-badge">ESHAN</span>
+        </div>
+        <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">সর্বমোট জমা</span>
+          <span class="stat-value saved" id="savedAmount">0৳</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">বাকি আছে</span>
+          <span class="stat-value" id="remainingAmount">10,000৳</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ঘর পূর্ণ</span>
+          <span class="stat-value" id="boxCount">0 / 436</span>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-wrap">
+          <div class="milestone-tick" style="left: 25%;"></div>
+          <div class="milestone-tick" style="left: 50%;"></div>
+          <div class="milestone-tick" style="left: 75%;"></div>
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="milestone-labels">
+          <span id="ms0">0৳</span>
+          <span id="ms2500">2.5k</span>
+          <span id="ms5000">5k</span>
+          <span id="ms7500">7.5k</span>
+          <span id="ms10000">10k</span>
+        </div>
+        <div class="progress-meta">
+          <span>চার্ট: <strong id="gridOnlyText">0৳</strong> + বাড়তি: <strong id="extraOnlyText">0৳</strong></span>
+          <span class="pct-pill" id="percentText">0% সম্পন্ন</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <p class="card-title">স্মার্ট জমা ও বাড়তি খুচরা</p>
+          <p class="card-subtitle">যেকোনো অঙ্ক লিখলে অটো ঘর ও খুচরায় মিলিয়ে নেবে</p>
+        </div>
+        <span class="extra-badge" id="extraBadge">Extra: 0৳</span>
+      </div>
+
+      <div class="smart-deposit-row">
+        <input type="number" id="smartDepositInput" class="field-input" placeholder="যেমন: 170৳ অটো-ম্যাচ জমা..." min="1" />
+        <button type="button" class="primary-btn" onclick="smartDeposit()">স্মার্ট জমা</button>
+      </div>
+      <p class="smart-feedback" id="smartFeedback"></p>
+
+      <div class="extra-controls">
+        <button type="button" class="quick-btn" onclick="adjustExtra(1)">+1৳</button>
+        <button type="button" class="quick-btn" onclick="adjustExtra(2)">+2৳</button>
+        <button type="button" class="quick-btn" onclick="adjustExtra(5)">+5৳</button>
+        <button type="button" class="quick-btn minus" onclick="adjustExtra(-1)">-1৳</button>
+        <div class="custom-extra-wrap">
+          <input type="number" id="customExtraInput" class="custom-input" placeholder="খুচরা" min="1" />
+          <button type="button" class="secondary-btn" onclick="addCustomExtra()">+ Extra</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-toolbar">
+      <span class="view-hint" id="gridViewHint">বাকি আছে: 436টি ঘর</span>
+      <button type="button" class="hide-toggle-btn" id="hideCompletedBtn" onclick="toggleHideCompleted()">
+        <span id="hideToggleIcon">👁️</span>
+        <span id="hideToggleLabel">শুধু বাকি ঘর</span>
+      </button>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button type="button" class="filter-btn active" data-filter="all">সবগুলো (436)</button>
+      <button type="button" class="filter-btn" data-filter="500">500৳</button>
+      <button type="button" class="filter-btn" data-filter="200">200৳</button>
+      <button type="button" class="filter-btn" data-filter="100">100৳</button>
+      <button type="button" class="filter-btn" data-filter="50">50৳</button>
+      <button type="button" class="filter-btn" data-filter="20">20৳</button>
+      <button type="button" class="filter-btn" data-filter="10">10৳</button>
+      <button type="button" class="filter-btn" data-filter="5">5৳</button>
+      <button type="button" class="filter-btn" data-filter="2">2৳</button>
+      <button type="button" class="filter-btn" data-filter="1">1৳</button>
+    </div>
+
+    <div class="grid" id="trackerGrid"></div>
+    
