@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070709">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>THE NOTHING PROJECT — An extraordinary experience of absolutely nothing.</title>
+  <meta name="description" content="Engineered with precision. Devoid of purpose. An extraordinary digital experience of absolutely nothing.">
+  <meta property="og:title" content="THE NOTHING PROJECT">
+  <meta property="og:description" content="An extraordinary experience of absolutely nothing. Please ensure you have nowhere important to be.">
+  <meta property="og:type" content="website">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-void: #070709;
+      --bg-elevated: #0e0f13;
+      --surface-glass: rgba(255, 255, 255, 0.032);
+      --surface-glass-hover: rgba(255, 255, 255, 0.065);
+      --surface-glass-strong: rgba(16, 17, 22, 0.88);
+      --border-hairline: rgba(255, 255, 255, 0.085);
+      --border-bright: rgba(255, 255, 255, 0.22);
+
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989f;
+      --text-muted: #5a5a62;
+
+      --accent-silver: #e2e8f0;
+      --accent-mist: rgba(190, 205, 225, 0.14);
+      --accent-glow: rgba(226, 232, 240, 0.28);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. AMBIENT CANVAS & ATMOSPHERIC LAYERS
+       ========================================================================== */
+    #voidCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+      touch-action: none;
+    }
+
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 25%, rgba(7, 7, 9, 0.65) 85%, #070709 100%);
+    }
+
+    .subtle-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 75%);
+    }
+
+    .cinematic-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 46%, rgba(245, 245, 247, 0.95) 0%, rgba(226, 232, 240, 0.25) 35%, rgba(7, 7, 9, 0.98) 75%);
+      opacity: 0;
+      transition: opacity 0.85s var(--ease-out-expo);
+    }
+
+    .cinematic-flash.active {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       3. PERSISTENT TOP HEADER
+       ========================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(16px + var(--safe-top)) clamp(18px, 5vw, 36px) 14px;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+      animation: breatheDot 4s ease-in-out infinite;
+    }
+
+    .brand-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .build-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .sound-toggle {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+    }
+
+    .sound-toggle:hover, .sound-toggle:active {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+      background: var(--surface-glass-hover);
+    }
+
+    .sound-toggle[aria-pressed="true"] {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .sound-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .sound-toggle[aria-pressed="true"] .sound-indicator {
+      background: #e2e8f0;
+      box-shadow: 0 0 8px #e2e8f0;
+    }
+
+    @keyframes breatheDot {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* ==========================================================================
+       4. SCREEN ARCHITECTURE & TRANSITIONS
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(64px + var(--safe-top)) clamp(20px, 6vw, 40px) calc(28px + var(--safe-bottom));
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px) scale(0.99);
+      transition:
+        opacity 0.75s var(--ease-out-expo),
+        transform 0.85s var(--ease-out-expo),
+        visibility 0s linear 0.75s;
+      pointer-events: none;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 0.85s var(--ease-out-expo) 0.08s,
+        transform 0.95s var(--ease-out-expo) 0.08s,
+        visibility 0s linear 0s;
+    }
+
+    .screen.exiting {
+      opacity: 0;
+      transform: translateY(-16px) scale(1.01);
+      transition:
+        opacity 0.55s var(--ease-in-out-smooth),
+        transform 0.65s var(--ease-in-out-smooth),
+        visibility 0s linear 0.55s;
+    }
+
+    /* ==========================================================================
+       5. SCREEN 1: THE THRESHOLD (LANDING)
+       ========================================================================== */
+    .landing-top-spacer {
+      height: 8px;
+    }
+
+    .landing-hero-anchor {
+      flex: 1;
+      min-height: 180px;
+      max-height: 310px;
+      width: 100%;
+    }
+
+    .landing-content {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-headline {
+      font-size: clamp(1.75rem, 6.4vw, 2.65rem);
+      font-weight: 500;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, #ffffff 25%, #9ca3af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtext {
+      font-size: clamp(0.9rem, 3.6vw, 1.02rem);
+      line-height: 1.58;
+      color: var(--text-secondary);
+      max-width: 360px;
+      font-weight: 400;
+    }
+
+    .cta-wrapper {
+      width: 100%;
+      max-width: 320px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      position: relative;
+      width: 100%;
+      min-height: 54px;
+      padding: 15px 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e6eb 100%);
+      color: #070709;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 12px 32px -8px rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+      transform: skewX(-20deg);
+      animation: btnShimmer 5s infinite;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes btnShimmer {
+      0%, 70% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    .micro-disclaimer {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. SCREEN 2: CALIBRATION (INITIALIZATION)
+       ========================================================================== */
+    .calibration-container {
+      width: 100%;
+      max-width: 360px;
+      margin-top: auto;
+      margin-bottom: clamp(24px, 6vh, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .calibration-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .calibration-status {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      min-height: 24px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .calibration-status.fade-swap {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .calibration-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .calibration-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #ffffff);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .calibration-percent {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       7. SCREEN 3: THE VOID (INTERACTIVE EXPERIENCE)
+       ========================================================================== */
+    .void-hud-top {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .telemetry-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .telemetry-phase {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .telemetry-timer {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .void-progress-line {
+      width: 100%;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .void-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.55);
+      transition: width 0.15s linear;
+    }
+
+    .whisper-stage {
+      width: 100%;
+      max-width: 380px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 12px;
+    }
+
+    .whisper-text {
+      font-size: clamp(0.88rem, 3.5vw, 0.98rem);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+    }
+
+    .whisper-text.hidden-whisper {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .orb-touch-hint {
+      margin-top: auto;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Contextual Bottom Interaction Dock */
+    .interaction-dock {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .dock-module {
+      width: 100%;
+      border-radius: 16px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: moduleReveal 0.6s var(--ease-out-expo) forwards;
+    }
+
+    .dock-module.visible {
+      display: flex;
+    }
+
+    @keyframes moduleReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .module-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .module-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .module-desc {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .btn-glass-action {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-glass-action:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-glass-action.holding {
+      background: #ffffff;
+      color: #070709;
+      border-color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Precision Toggle Switch */
+    .switch-btn {
+      flex-shrink: 0;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .switch-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.35s var(--ease-out-expo), background 0.3s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(22px);
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    /* ==========================================================================
+       8. SCREEN 4: THE GRAND REVEAL (COMPLETION ARTIFACT)
+       ========================================================================== */
+    .screen-reveal {
+      justify-content: center;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
+    .reveal-wrapper {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .reveal-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .reveal-headline {
+      font-size: clamp(1.55rem, 6vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, #ffffff 30%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .reveal-subcopy {
+      font-size: clamp(0.86rem, 3.4vw, 0.95rem);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 375px;
+    }
+
+    /* Collectible Obsidian-Titanium Achievement Card */
+    .artifact-card {
+      width: 100%;
+      border-radius: 22px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.08), transparent 48%),
+        linear-gradient(160deg, rgba(24, 25, 31, 0.92) 0%, rgba(10, 11, 14, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .artifact-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .emblem-ring {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.16), rgba(7, 7, 9, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
+    }
+
+    .emblem-core {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      position: relative;
+    }
+
+    .emblem-core::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.85;
+    }
+
+    .achievement-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .achievement-kicker {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .achievement-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .artifact-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .artifact-verdict {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .reveal-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e6eb 100%);
+      color: #070709;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-whatsapp:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-action-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover, .btn-secondary:active {
+      background: var(--surface-glass-hover);
+      color: var(--text-primary);
+      border-color: var(--border-bright);
+    }
+
+    /* ==========================================================================
+       9. SYSTEM TOAST BANNER & EXTRAORDINARY DISCOVERY MODAL
+       ========================================================================== */
+    .toast-banner {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 35;
+      width: calc(100% - 36px);
+      max-width: 400px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(18, 19, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-out-expo), transform 0.35s var(--ease-out-expo), visibility 0s linear 0.35s;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition: opacity 0.35s var(--ease-out-expo), transform 0.35s var(--ease-out-expo), visibility 0s linear 0s;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 4, 6, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s var(--ease-out-expo), visibility 0s linear 0.4s;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s var(--ease-out-expo), visibility 0s linear 0s;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      padding: 28px 24px;
+      background: linear-gradient(180deg, rgba(24, 25, 31, 0.96) 0%, rgba(12, 13, 16, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transform: scale(0.95);
+      transition: transform 0.45s var(--ease-out-expo);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .countdown-number {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 56px;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--text-primary);
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.35);
+      padding: 10px 0;
+    }
+
+    .modal-message {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE COMPACT VIEWPORT & REDUCED MOTION
+       ========================================================================== */
+    @media (max-height: 700px) {
+      .screen {
+        padding-top: calc(54px + var(--safe-top));
+        padding-bottom: calc(18px + var(--safe-bottom));
+      }
+      .landing-hero-anchor {
+        min-height: 140px;
+        max-height: 210px;
+      }
+      .artifact-card {
+        padding: 15px;
+        gap: 12px;
+      }
+      .reveal-wrapper {
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .build-tag {
+        display: none;
+      }
+      .dock-module {
+        padding: 10px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Ambient Visual Layer -->
+  <canvas id="voidCanvas" aria-hidden="true"></canvas>
+  <div class="subtle-grid" aria-hidden="true"></div>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div id="cinematic-flash" class="cinematic-flash" aria-hidden="true"></div>
+
+  <!-- Persistent Minimalist Header -->
+  <header class="top-bar">
+    <div class="brand-mark">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">THE NOTHING PROJECT</span>
+    </div>
+    <div class="header-controls">
+      <span class="build-tag">BUILD 0.0.0</span>
+      <button type="button" id="soundToggleBtn" class="sound-toggle" aria-pressed="false" aria-label="Toggle ambient audio">
+        <span class="sound-indicator" aria-hidden="true"></span>
+        <span id="soundToggleLabel">SOUND: OFF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- System Notification Banner (Impatience Detector & Micro-Feedback) -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Extraordinary Discovery Modal -->
+  <div id="discoveryModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div id="modalKicker" class="modal-kicker">HIGH-PRIORITY ANOMALY</div>
+      <div id="modalCountdown" class="countdown-number">3</div>
+      <h2 id="modalTitle" class="modal-message" style="display: none;">Extraordinary discovery: There is nothing here. Thank you for verifying.</h2>
+      <p id="modalSub" class="modal-sub">Preparing extraordinary payload...</p>
+      <button type="button" id="modalCloseBtn" class="btn-glass-action" style="display: none; width: 100%; justify-content: center;">Acknowledge Nothing</button>
+    </div>
+  </div>
+
+  <!-- Multi-Stage Application Shell -->
+  <main class="app-shell">
+
+    <!-- ======================================================================
+         SCREEN 1: THE THRESHOLD (LANDING EXPERIENCE)
+         ====================================================================== -->
+    <section id="screen-landing" class="screen active" aria-label="Welcome to The Nothing Project">
+      <div class="landing-top-spacer"></div>
+      <div class="landing-hero-anchor" aria-hidden="true"></div>
+
+      <div class="landing-content">
+        <div class="eyebrow-pill">EXPERIMENTAL DIGITAL ARTIFACT</div>
+        <h1 class="hero-headline">An extraordinary experience of absolutely nothing.</h1>
+        <p class="hero-subtext">Engineered with precision. Devoid of purpose. Please ensure you have nowhere important to be.</p>
+
+        <div class="cta-wrapper">
+          <button type="button" id="startExperienceBtn" class="btn-primary">
+            <span>Experience Nothing</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <span class="micro-disclaimer">NO ACCOUNT • NO PURPOSE • 100% EMPTY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: CALIBRATION (THE INITIALIZATION)
+         ====================================================================== -->
+    <section id="screen-calibration" class="screen" aria-label="System Calibration" aria-hidden="true">
+      <div class="landing-top-spacer"></div>
+      <div class="calibration-container">
+        <span class="calibration-label">SYSTEM INITIALIZATION</span>
+        <p id="calibrationStatus" class="calibration-status">Removing residual meaning...</p>
+        <div class="calibration-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="calibrationProgressBar">
+          <div id="calibrationFill" class="calibration-fill"></div>
+        </div>
+        <span id="calibrationPercent" class="calibration-percent">0%</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: THE VOID (MAIN INTERACTIVE EXPERIENCE)
+         ====================================================================== -->
+    <section id="screen-experience" class="screen" aria-label="The Nothing Experience" aria-hidden="true">
+      <div class="void-hud-top">
+        <div class="telemetry-bar">
+          <span id="phaseLabel" class="telemetry-phase">PHASE I OF III — INITIAL EMPTINESS</span>
+          <span id="elapsedTimer" class="telemetry-timer">00:00</span>
+        </div>
+        <div class="void-progress-line" aria-hidden="true">
+          <div id="voidProgressFill" class="void-progress-fill"></div>
+        </div>
+        <div class="whisper-stage">
+          <p id="whisperText" class="whisper-text">You are currently witnessing peak absence.</p>
+        </div>
+      </div>
+
+      <p id="orbTouchHint" class="orb-touch-hint">Touch or hold the void core to inspect nothing</p>
+
+      <!-- Contextual Unexpected Interactions Dock -->
+      <div class="interaction-dock" aria-label="Interactive Controls">
+        <!-- Interaction 1: Reveal Something Extraordinary -->
+        <div id="moduleDiscovery" class="dock-module">
+          <div class="module-info">
+            <span class="module-title">Anomaly Detected</span>
+            <span id="discoveryDesc" class="module-desc">An unverified signal appeared in the void.</span>
+          </div>
+          <button type="button" id="btnDiscovery" class="btn-glass-action">Reveal Something Extraordinary</button>
+        </div>
+
+        <!-- Interaction 2: Recalibrate Absence Toggle -->
+        <div id="moduleToggle" class="dock-module">
+          <div class="module-info">
+            <span class="module-title">Recalibrate Absence</span>
+            <span id="toggleDesc" class="module-desc">Polarity: Left Hemisphere (0.00 impact)</span>
+          </div>
+          <button type="button" id="btnAbsenceToggle" class="switch-btn" role="switch" aria-checked="false" aria-label="Recalibrate Absence">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <!-- Interaction 3: Accelerate Nothing Hold Button -->
+        <div id="moduleAccelerate" class="dock-module">
+          <div class="module-info">
+            <span class="module-title">Temporal Compression</span>
+            <span id="accelerateDesc" class="module-desc">Hold to work harder toward nothing.</span>
+          </div>
+          <button type="button" id="btnAccelerate" class="btn-glass-action">Hold to Accelerate</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4: THE GRAND REVEAL (COMPLETION ARTIFACT)
+         ====================================================================== -->
+    <section id="screen-reveal" class="screen screen-reveal" aria-label="Experience Complete" aria-hidden="true">
+      <div class="reveal-wrapper">
+        <div class="reveal-badge-pill">CONGRATULATIONS • COMPLETION VERIFIED</div>
+
+        <h1 class="reveal-headline">YOU HAVE EXPERIENCED NOTHING.</h1>
+
+        <p class="reveal-subcopy">
+          After an extraordinary journey through absolutely nothing, we are pleased to confirm that you have successfully accomplished absolutely nothing.
+        </p>
+
+        <article class="artifact-card" aria-label="Official Certificate of Non-Accomplishment">
+          <div class="artifact-header">
+            <div class="emblem-ring" aria-hidden="true">
+              <div class="emblem-core"></div>
+            </div>
+            <div class="achievement-meta">
+              <span class="achievement-kicker">ACHIEVEMENT UNLOCKED</span>
+              <h2 class="achievement-title">OFFICIAL NOTHING EXPERT</h2>
+            </div>
+          </div>
+
+          <div class="artifact-stats">
+            <div class="stat-box">
+              <span class="stat-label">Time Spent</span>
+              <span id="finalTimeStat" class="stat-value">01m 35s</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Interactions</span>
+              <span id="finalInteractionsStat" class="stat-value">0 pointless taps</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Value Generated</span>
+              <span class="stat-value">0.00%</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Artifact Serial</span>
+              <span id="finalSerialStat" class="stat-value">VOID-2026-0000</span>
+            </div>
+          </div>
+
+          <p id="finalVerdictCopy" class="artifact-verdict">
+            Your commitment to witnessing pure emptiness has been permanently recorded nowhere.
+          </p>
+        </article>
+
+        <div class="reveal-actions">
+          <button type="button" id="whatsappShareBtn" class="btn-whatsapp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.188-1.359a9.927 9.927 0 0 0 4.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969 0-2.664-1.037-5.168-2.922-7.053A9.903 9.903 0 0 0 12.031 2zm5.822 14.262c-.246.693-1.432 1.326-1.979 1.408-.506.076-1.146.108-1.849-.115-.426-.135-.973-.316-1.674-.619-2.946-1.272-4.87-4.238-5.017-4.434-.146-.196-1.198-1.594-1.198-3.041 0-1.447.758-2.158 1.027-2.452.27-.294.588-.368.784-.368.196 0 .392.002.563.01.181.009.423-.069.662.505.246.588.833 2.035.907 2.182.073.147.122.319.024.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.3.306-.129.6.172.294.762 1.257 1.637 2.037 1.125 1.003 2.073 1.314 2.367 1.461.294.147.466.123.637-.074.172-.196.735-.858.931-1.152.196-.294.392-.245.662-.147.27.098 1.716.809 201.956.294.147.49.221.563.343.074.123.074.711-.172 1.404z"/>
+            </svg>
+            <span>Send Nothing to a Friend</span>
+          </button>
+
+          <div class="secondary-action-row">
+            <button type="button" id="copyLinkBtn" class="btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Link</span>
+            </button>
+
+            <button type="button" id="restartBtn" class="btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Experience Again</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. CONFIGURATION & PHILOSOPHICAL CONTENT
+         ======================================================================== */
+      const CONFIG = {
+        CALIBRATION_DURATION_MS: 5400,
+        VIRTUAL_EXPERIENCE_SEC: 95,
+        ACCELERATION_MULTIPLIER: 3.8,
+        WHISPER_INTERVAL_MS: 11500,
+        REDUCED_MOTION: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      };
+
+      const CALIBRATION_MESSAGES = [
+        { at: 0, text: "Removing residual meaning..." },
+        { at: 28, text: "Calibrating empty space..." },
+        { at: 58, text: "Suppressing productivity protocols..." },
+        { at: 85, text: "Nothing is ready." }
+      ];
+
+      const PHILOSOPHICAL_WHISPERS = [
+        "You are currently witnessing peak absence.",
+        "Notice how nothing demands your attention.",
+        "Somewhere, someone is working hard. You are here.",
+        "This silence has been engineered to 99.99% purity.",
+        "Every second spent here achieves the exact same result.",
+        "Almost halfway to nowhere.",
+        "Do not look for a hidden button. Even if you find one, it does nothing.",
+        "Your device processor is currently contemplating emptiness.",
+        "Approaching terminal insignificance."
+      ];
+
+      /* ========================================================================
+         2. APPLICATION STATE
+         ======================================================================== */
+      const state = {
+        screen: "landing",
+        isTransitioning: false,
+        realStartTime: 0,
+        realElapsedSec: 0,
+        virtualProgress: 0,
+        interactionCount: 0,
+        polarityRight: false,
+        isAccelerating: false,
+        orbHolding: false,
+        orbCharge: 0,
+        hintDismissed: false,
+        unlockedModules: {
+          discovery: false,
+          toggle: false,
+          accelerate: false
+        },
+        whisperIndex: 0,
+        lastWhisperSwap: 0,
+        rapidTaps: [],
+        lastImpatienceToast: 0,
+        calibrationRaf: null,
+        experienceRaf: null,
+        countdownTimer: null,
+        toastTimer: null
+      };
+
+      /* ========================================================================
+         3. DOM REFERENCES
+         ======================================================================== */
+      const dom = {
+        canvas: document.getElementById("voidCanvas"),
+        flash: document.getElementById("cinematic-flash"),
+        toast: document.getElementById("toastBanner"),
+
+        soundBtn: document.getElementById("soundToggleBtn"),
+        soundLabel: document.getElementById("soundToggleLabel"),
+
+        screens: {
+          landing: document.getElementById("screen-landing"),
+          calibration: document.getElementById("screen-calibration"),
+          experience: document.getElementById("screen-experience"),
+          reveal: document.getElementById("screen-reveal")
+        },
+
+        startBtn: document.getElementById("startExperienceBtn"),
+
+        calStatus: document.getElementById("calibrationStatus"),
+        calBar: document.getElementById("calibrationProgressBar"),
+        calFill: document.getElementById("calibrationFill"),
+        calPercent: document.getElementById("calibrationPercent"),
+
+        phaseLabel: document.getElementById("phaseLabel"),
+        elapsedTimer: document.getElementById("elapsedTimer"),
+        voidFill: document.getElementById("voidProgressFill"),
+        whisperText: document.getElementById("whisperText"),
+        orbHint: document.getElementById("orbTouchHint"),
+
+        modDiscovery: document.getElementById("moduleDiscovery"),
+        discoveryDesc: document.getElementById("discoveryDesc"),
+        btnDiscovery: document.getElementById("btnDiscovery"),
+
+        modToggle: document.getElementById("moduleToggle"),
+        toggleDesc: document.getElementById("toggleDesc"),
+        btnToggle: document.getElementById("btnAbsenceToggle"),
+
+        modAccelerate: document.getElementById("moduleAccelerate"),
+        accelerateDesc: document.getElementById("accelerateDesc"),
+        btnAccelerate: document.getElementById("btnAccelerate"),
+
+        modal: document.getElementById("discoveryModal"),
+        modalKicker: document.getElementById("modalKicker"),
+        modalCountdown: document.getElementById("modalCountdown"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalSub: document.getElementById("modalSub"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+
+        finalTime: document.getElementById("finalTimeStat"),
+        finalInteractions: document.getElementById("finalInteractionsStat"),
+        finalSerial: document.getElementById("finalSerialStat"),
+        finalVerdict: document.getElementById("finalVerdictCopy"),
+
+        whatsappBtn: document.getElementById("whatsappShareBtn"),
+        copyBtn: document.getElementById("copyLinkBtn"),
+        restartBtn: document.getElementById("restartBtn")
+      };
+
+      /* ========================================================================
+         4. OPT-IN WEB AUDIO SYNTHESIZER (NO AUTOPLAY, ZERO EXTERNAL FILES)
+         ======================================================================== */
+      const SoundEngine = {
+        ctx: null,
+        enabled: false,
+        droneGain: null,
+        osc1: null,
+        osc2: null,
+
+        toggle() {
+          this.enabled = !this.enabled;
+          dom.soundBtn.setAttribute("aria-pressed", String(this.enabled));
+          dom.soundLabel.textContent = this.enabled ? "SOUND: ON" : "SOUND: OFF";
+
+          if (this.enabled) {
+            this.initContext();
+            this.fadeDrone(0.055, 1.2);
+            this.playPulse(520, 0.08);
+          } else {
+            this.fadeDrone(0.0001, 0.6);
+          }
+        },
+
+        initContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+
+            this.droneGain = this.ctx.createGain();
+            this.droneGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.droneGain.connect(this.ctx.destination);
+
+            this.osc1 = this.ctx.createOscillator();
+            this.osc2 = this.ctx.createOscillator();
+            this.osc1.type = "sine";
+            this.osc2.type = "triangle";
+            this.osc1.frequency.setValueAtTime(65.41, this.ctx.currentTime); // C2
+            this.osc2.frequency.setValueAtTime(98.00, this.ctx.currentTime); // G2
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(190, this.ctx.currentTime);
+
+            const osc2Gain = this.ctx.createGain();
+            osc2Gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+
+            this.osc1.connect(filter);
+            this.osc2.connect(osc2Gain);
+            osc2Gain.connect(filter);
+            filter.connect(this.droneGain);
+
+            this.osc1.start();
+            this.osc2.start();
+          }
+
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        },
+
+        fadeDrone(target, duration) {
+          if (!this.ctx || !this.droneGain) return;
+          const now = this.ctx.currentTime;
+          this.droneGain.gain.cancelScheduledValues(now);
+          this.droneGain.gain.setValueAtTime(Math.max(0.0001, this.droneGain.gain.value), now);
+          this.droneGain.gain.exponentialRampToValueAtTime(target, now + duration);
+        },
+
+        playPulse(freq = 440, duration = 0.12) {
+          if (!this.enabled || !this.ctx) return;
+          if (this.ctx.state === "suspended") this.ctx.resume();
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + duration);
+
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+
+        playRevealChord() {
+          if (!this.enabled || !this.ctx) return;
+          [261.63, 329.63, 392.00, 523.25].forEach((freq, idx) => {
+            setTimeout(() => this.playPulse(freq, 0.75), idx * 90);
+          });
+        }
+      };
+
+      /* ========================================================================
+         5. AMBIENT VOID & INTERACTIVE ORB CANVAS ENGINE
+         ======================================================================== */
+      const VoidCanvas = {
+        ctx: dom.canvas.getContext("2d"),
+        width: 0,
+        height: 0,
+        dpr: 1,
+        particles: [],
+        shockwaves: [],
+        pointer: { x: 0, y: 0, active: false },
+        time: 0,
+
+        init() {
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+          this.createParticles();
+          this.bindPointerEvents();
+          requestAnimationFrame((t) => this.loop(t));
+        },
+
+        resize() {
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = window.innerWidth;
+          this.height = window.innerHeight;
+          dom.canvas.width = this.width * this.dpr;
+          dom.canvas.height = this.height * this.dpr;
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        },
+
+        createParticles() {
+          const count = CONFIG.REDUCED_MOTION ? 12 : (this.width < 600 ? 34 : 52);
+          this.particles = [];
+          for (let i = 0; i < count; i++) {
+            this.particles.push({
+              x: Math.random() * this.width,
+              y: Math.random() * this.height,
+              r: 0.7 + Math.random() * 1.6,
+              alpha: 0.12 + Math.random() * 0.42,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: -0.15 - Math.random() * 0.28,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        },
+
+        getOrbCenter() {
+          if (state.screen === "landing") {
+            return { x: this.width * 0.5, y: this.height * 0.34 };
+          }
+          if (state.screen === "calibration") {
+            return { x: this.width * 0.5, y: this.height * 0.42 };
+          }
+          return { x: this.width * 0.5, y: this.height * 0.46 };
+        },
+
+        getBaseOrbRadius() {
+          const minDim = Math.min(this.width, this.height);
+          if (state.screen === "landing") return Math.max(54, Math.min(82, minDim * 0.16));
+          if (state.screen === "calibration") return Math.max(62, Math.min(92, minDim * 0.18));
+          if (state.screen === "experience") return Math.max(68, Math.min(104, minDim * 0.20));
+          return 36;
+        },
+
+        emitShockwave(x, y, maxRadius = 240) {
+          this.shockwaves.push({
+            x,
+            y,
+            radius: 20,
+            maxRadius,
+            alpha: 0.55
+          });
+        },
+
+        bindPointerEvents() {
+          dom.canvas.addEventListener("pointerdown", (e) => {
+            this.pointer.x = e.clientX;
+            this.pointer.y = e.clientY;
+            this.pointer.active = true;
+
+            if (state.screen !== "experience") return;
+
+            registerImpatienceTap();
+            incrementInteractions();
+
+            const center = this.getOrbCenter();
+            const dist = Math.hypot(e.clientX - center.x, e.clientY - center.y);
+            const hitRadius = this.getBaseOrbRadius() * 1.75;
+
+            if (dist <= hitRadius) {
+              state.orbHolding = true;
+              triggerHaptic(12);
+              SoundEngine.playPulse(320, 0.14);
+              this.emitShockwave(center.x, center.y, 150);
+
+              if (!state.hintDismissed && state.interactionCount >= 2) {
+                state.hintDismissed = true;
+                dom.orbHint.style.opacity = "0";
+              }
+            } else {
+              this.emitShockwave(e.clientX, e.clientY, 110);
+              SoundEngine.playPulse(240, 0.08);
+            }
+          });
+
+          window.addEventListener("pointermove", (e) => {
+            if (!this.pointer.active) return;
+            this.pointer.x = e.clientX;
+            this.pointer.y = e.clientY;
+          });
+
+          const releaseOrb = () => {
+            if (state.orbHolding) {
+              const center = this.getOrbCenter();
+              if (state.orbCharge >= 0.35) {
+                this.emitShockwave(center.x, center.y, Math.max(this.width, this.height) * 0.55);
+                triggerHaptic([18, 30, 22]);
+                SoundEngine.playPulse(620, 0.28);
+                showToast("Energy released: 0.00 Joules. Nothing changed.");
+              }
+            }
+            state.orbHolding = false;
+            this.pointer.active = false;
+          };
+
+          window.addEventListener("pointerup", releaseOrb);
+          window.addEventListener("pointercancel", releaseOrb);
+        },
+
+        loop(timestamp) {
+          const dt = Math.min(0.05, (timestamp - (this.lastFrame || timestamp)) / 1000);
+          this.lastFrame = timestamp;
+          this.time += dt;
+
+          // Update orb charge
+          if (state.orbHolding && state.screen === "experience") {
+            state.orbCharge = Math.min(1, state.orbCharge + dt * 0.75);
+          } else {
+            state.orbCharge = Math.max(0, state.orbCharge - dt * 1.8);
+          }
+
+          this.render(dt);
+          requestAnimationFrame((t) => this.loop(t));
+        },
+
+        render(dt) {
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.width, this.height);
+
+          const center = this.getOrbCenter();
+          const baseR = this.getBaseOrbRadius();
+          const speedBoost = state.isAccelerating ? 3.5 : 1;
+          const dirSign = state.polarityRight ? 1 : -1;
+
+          // 1. Slowly Drifting Ambient Light Source
+          const driftX = center.x + Math.sin(this.time * 0.35) * 65 * dirSign;
+          const driftY = center.y + Math.cos(this.time * 0.28) * 40;
+          const ambientGrad = ctx.createRadialGradient(driftX, driftY, 10, center.x, center.y, Math.max(this.width, this.height) * 0.55);
+          ambientGrad.addColorStop(0, "rgba(210, 222, 240, 0.065)");
+          ambientGrad.addColorStop(0.5, "rgba(150, 165, 190, 0.02)");
+          ambientGrad.addColorStop(1, "rgba(7, 7, 9, 0)");
+          ctx.fillStyle = ambientGrad;
+          ctx.fillRect(0, 0, this.width, this.height);
+
+          // 2. Floating Microscopic Particles
+          if (state.screen !== "reveal") {
+            for (let i = 0; i < this.particles.length; i++) {
+              const p = this.particles[i];
+              if (!CONFIG.REDUCED_MOTION) {
+                p.x += (p.vx + dirSign * 0.16) * speedBoost;
+                p.y += p.vy * speedBoost;
+
+                // Subtle pointer repulsion
+                if (this.pointer.active) {
+                  const dx = p.x - this.pointer.x;
+                  const dy = p.y - this.pointer.y;
+                  const d = Math.hypot(dx, dy);
+                  if (d < 110 && d > 0.1) {
+                    p.x += (dx / d) * 1.4;
+                    p.y += (dy / d) * 1.4;
+                  }
+                }
+
+                if (p.y < -10) { p.y = this.height + 10; p.x = Math.random() * this.width; }
+                if (p.x < -10) p.x = this.width + 10;
+                if (p.x > this.width + 10) p.x = -10;
+              }
+
+              const twinkle = 0.7 + 0.3 * Math.sin(this.time * 1.8 + p.phase);
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(235, 240, 248, ${p.alpha * twinkle})`;
+              ctx.fill();
+            }
+          }
+
+          // 3. Expanding Shockwaves
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += (sw.maxRadius - sw.radius) * 0.08 + 2.2;
+            sw.alpha *= 0.94;
+
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(245, 245, 247, ${sw.alpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            if (sw.alpha < 0.015) {
+              this.shockwaves.splice(i, 1);
+            }
+          }
+
+          // 4. Central Eclipse / Void Core
+          if (state.screen === "reveal") return;
+
+          const breathe = CONFIG.REDUCED_MOTION ? 0 : Math.sin(this.time * 1.5) * 3.5;
+          const chargeExpand = state.orbCharge * 28;
+          const r = baseR + breathe + chargeExpand;
+
+          // Outer halo glow
+          const haloGrad = ctx.createRadialGradient(center.x, center.y, r * 0.7, center.x, center.y, r * 2.15);
+          const glowStrength = 0.14 + state.orbCharge * 0.24 + (state.isAccelerating ? 0.12 : 0);
+          haloGrad.addColorStop(0, `rgba(226, 232, 240, ${glowStrength})`);
+          haloGrad.addColorStop(0.55, `rgba(180, 195, 215, ${glowStrength * 0.35})`);
+          haloGrad.addColorStop(1, "rgba(7, 7, 9, 0)");
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, r * 2.15, 0, Math.PI * 2);
+          ctx.fillStyle = haloGrad;
+          ctx.fill();
+
+          // Rotating precision orbital ring
+          ctx.save();
+          ctx.translate(center.x, center.y);
+          const rotSpeed = state.screen === "calibration" ? 2.4 : (state.isAccelerating ? 2.8 : 0.42);
+          ctx.rotate(this.time * rotSpeed * dirSign);
+
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 12, 0, Math.PI * 1.35);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Orbital node dot
+          ctx.beginPath();
+          ctx.arc(r + 12, 0, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+          ctx.fill();
+          ctx.restore();
+
+          // Dark obsidian core sphere with silver rim light
+          const rimOffsetX = (state.polarityRight ? 1 : -1) * (r * 0.14);
+          const coreGrad = ctx.createRadialGradient(
+            center.x + rimOffsetX,
+            center.y - r * 0.18,
+            r * 0.1,
+            center.x,
+            center.y,
+            r
+          );
+          coreGrad.addColorStop(0, "#111217");
+          coreGrad.addColorStop(0.78, "#08080b");
+          coreGrad.addColorStop(0.96, `rgba(225, 232, 242, ${0.22 + state.orbCharge * 0.35})`);
+          coreGrad.addColorStop(1, `rgba(255, 255, 255, ${0.55 + state.orbCharge * 0.4})`);
+
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = coreGrad;
+          ctx.fill();
+        }
+      };
+
+      /* ========================================================================
+         6. UTILITIES (HAPTICS, TOASTS, FORMATTING, SCREEN ROUTER)
+         ======================================================================== */
+      function triggerHaptic(pattern) {
+        if (navigator.vibrate && !CONFIG.REDUCED_MOTION) {
+          try {
+            navigator.vibrate(pattern);
+          } catch (_) {
+            // Ignore unsupported environments
+          }
+        }
+      }
+
+      function showToast(message, duration = 3400) {
+        clearTimeout(state.toastTimer);
+        dom.toast.textContent = message;
+        dom.toast.classList.add("show");
+        state.toastTimer = setTimeout(() => {
+          dom.toast.classList.remove("show");
+        }, duration);
+      }
+
+      function formatClock(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = Math.floor(totalSeconds % 60);
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatHumanDuration(totalSeconds) {
+        const safeSec = Math.max(1, Math.round(totalSeconds));
+        const mins = Math.floor(safeSec / 60);
+        const secs = safeSec % 60;
+        if (mins === 0) return `${secs}s`;
+        return `${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+      }
+
+      function incrementInteractions() {
+        state.interactionCount += 1;
+      }
+
+      function registerImpatienceTap() {
+        const now = performance.now();
+        state.rapidTaps.push(now);
+        state.rapidTaps = state.rapidTaps.filter((t) => now - t < 1800);
+
+        if (state.rapidTaps.length >= 5 && now - state.lastImpatienceToast > 9000) {
+          state.lastImpatienceToast = now;
+          state.rapidTaps = [];
+          showToast("Urgency detected. Please relax. Nothing cannot be rushed.");
+        }
+      }
+
+      function switchScreen(nextKey) {
+        if (state.isTransitioning || state.screen === nextKey) return;
+        state.isTransitioning = true;
+
+        const currentEl = dom.screens[state.screen];
+        const nextEl = dom.screens[nextKey];
+
+        if (currentEl) {
+          currentEl.classList.remove("active");
+          currentEl.classList.add("exiting");
+          currentEl.setAttribute("aria-hidden", "true");
+        }
+
+        if (nextEl) {
+          nextEl.scrollTop = 0;
+          nextEl.classList.remove("exiting");
+          nextEl.classList.add("active");
+          nextEl.setAttribute("aria-hidden", "false");
+        }
+
+        state.screen = nextKey;
+
+        setTimeout(() => {
+          if (currentEl) currentEl.classList.remove("exiting");
+          state.isTransitioning = false;
+        }, 700);
+      }
+
+      /* ========================================================================
+         7. STAGE FLOW: CALIBRATION -> EXPERIENCE -> GRAND REVEAL
+         ======================================================================== */
+      function startCalibration() {
+        if (state.isTransitioning) return;
+        triggerHaptic(15);
+        SoundEngine.playPulse(480, 0.14);
+        switchScreen("calibration");
+
+        let lastStatusIdx = -1;
+        const startTime = performance.now();
+
+        const step = (now) => {
+          const elapsed = now - startTime;
+          const pct = Math.min(100, (elapsed / CONFIG.CALIBRATION_DURATION_MS) * 100);
+          const rounded = Math.floor(pct);
+
+          dom.calFill.style.width = `${pct}%`;
+          dom.calBar.setAttribute("aria-valuenow", String(rounded));
+          dom.calPercent.textContent = `${rounded}%`;
+
+          let currentMsgIdx = 0;
+          for (let i = CALIBRATION_MESSAGES.length - 1; i >= 0; i--) {
+            if (pct >= CALIBRATION_MESSAGES[i].at) {
+              currentMsgIdx = i;
+              break;
+            }
+          }
+
+          if (currentMsgIdx !== lastStatusIdx) {
+            lastStatusIdx = currentMsgIdx;
+            dom.calStatus.classList.add("fade-swap");
+            setTimeout(() => {
+              dom.calStatus.textContent = CALIBRATION_MESSAGES[currentMsgIdx].text;
+              dom.calStatus.classList.remove("fade-swap");
+            }, 160);
+          }
+
+          if (pct < 100) {
+            state.calibrationRaf = requestAnimationFrame(step);
+          } else {
+            setTimeout(() => {
+              startVoidExperience();
+            }, 450);
+          }
+        };
+
+        state.calibrationRaf = requestAnimationFrame(step);
+      }
+
+      function startVoidExperience() {
+        state.realStartTime = performance.now();
+        state.realElapsedSec = 0;
+        state.virtualProgress = 0;
+        state.interactionCount = 0;
+        state.polarityRight = false;
+        state.isAccelerating = false;
+        state.orbHolding = false;
+        state.orbCharge = 0;
+        state.hintDismissed = false;
+        state.whisperIndex = 0;
+        state.lastWhisperSwap = performance.now();
+        state.unlockedModules = { discovery: false, toggle: false, accelerate: false };
+
+        // Reset Experience UI
+        dom.elapsedTimer.textContent = "00:00";
+        dom.voidFill.style.width = "0%";
+        dom.phaseLabel.textContent = "PHASE I OF III — INITIAL EMPTINESS";
+        dom.whisperText.textContent = PHILOSOPHICAL_WHISPERS[0];
+        dom.whisperText.classList.remove("hidden-whisper");
+        dom.orbHint.style.opacity = "1";
+
+        dom.modDiscovery.classList.remove("visible");
+        dom.discoveryDesc.textContent = "An unverified signal appeared in the void.";
+        dom.btnDiscovery.textContent = "Reveal Something Extraordinary";
+
+        dom.modToggle.classList.remove("visible");
+        dom.btnToggle.setAttribute("aria-checked", "false");
+        dom.toggleDesc.textContent = "Polarity: Left Hemisphere (0.00 impact)";
+
+        dom.modAccelerate.classList.remove("visible");
+        dom.btnAccelerate.classList.remove("holding");
+        dom.btnAccelerate.textContent = "Hold to Accelerate";
+        dom.accelerateDesc.textContent = "Hold to work harder toward nothing.";
+
+        switchScreen("experience");
+
+        let lastFrameTime = performance.now();
+
+        const tick = (now) => {
+          if (state.screen !== "experience") return;
+
+          const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+          lastFrameTime = now;
+
+          // Update actual elapsed wall-clock timer
+          state.realElapsedSec = (now - state.realStartTime) / 1000;
+          dom.elapsedTimer.textContent = formatClock(state.realElapsedSec);
+
+          // Advance virtual experience timeline
+          const speed = state.isAccelerating ? CONFIG.ACCELERATION_MULTIPLIER : 1;
+          state.virtualProgress = Math.min(
+            100,
+            state.virtualProgress + (dt / CONFIG.VIRTUAL_EXPERIENCE_SEC) * 100 * speed
+          );
+          dom.voidFill.style.width = `${state.virtualProgress}%`;
+
+          // Update phase indicator
+          if (state.virtualProgress < 33.3) {
+            dom.phaseLabel.textContent = "PHASE I OF III — INITIAL EMPTINESS";
+          } else if (state.virtualProgress < 66.6) {
+            dom.phaseLabel.textContent = "PHASE II OF III — QUANTUM STILLNESS";
+          } else {
+            dom.phaseLabel.textContent = "PHASE III OF III — DEEP ABSENCE";
+          }
+
+          // Unlock interactive modules progressively
+          if (state.virtualProgress >= 18 && !state.unlockedModules.discovery) {
+            state.unlockedModules.discovery = true;
+            dom.modDiscovery.classList.add("visible");
+            triggerHaptic(10);
+          }
+          if (state.virtualProgress >= 38 && !state.unlockedModules.toggle) {
+            state.unlockedModules.toggle = true;
+            dom.modToggle.classList.add("visible");
+            triggerHaptic(10);
+          }
+          if (state.virtualProgress >= 58 && !state.unlockedModules.accelerate) {
+            state.unlockedModules.accelerate = true;
+            dom.modAccelerate.classList.add("visible");
+            triggerHaptic(10);
+          }
+
+          // Cycle philosophical whispers
+          if (now - state.lastWhisperSwap >= CONFIG.WHISPER_INTERVAL_MS) {
+            state.lastWhisperSwap = now;
+            state.whisperIndex = (state.whisperIndex + 1) % PHILOSOPHICAL_WHISPERS.length;
+            dom.whisperText.classList.add("hidden-whisper");
+            setTimeout(() => {
+              if (state.screen === "experience") {
+                dom.whisperText.textContent = PHILOSOPHICAL_WHISPERS[state.whisperIndex];
+                dom.whisperText.classList.remove("hidden-whisper");
+              }
+            }, 620);
+          }
+
+          // Check completion
+          if (state.virtualProgress >= 100) {
+            completeExperience();
+            return;
+          }
+
+          state.experienceRaf = requestAnimationFrame(tick);
+        };
+
+        state.experienceRaf = requestAnimationFrame(tick);
+      }
+
+      function completeExperience() {
+        cancelAnimationFrame(state.experienceRaf);
+        state.isAccelerating = false;
+        state.orbHolding = false;
+        closeDiscoveryModal();
+        dom.toast.classList.remove("show");
+
+        const finalSeconds = Math.max(1, Math.round((performance.now() - state.realStartTime) / 1000));
+        const formattedTime = formatHumanDuration(finalSeconds);
+        const serialCode = `VOID-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+
+        dom.finalTime.textContent = formattedTime;
+        dom.finalInteractions.textContent = `${state.interactionCount} pointless ${state.interactionCount === 1 ? "tap" : "taps"}`;
+        dom.finalSerial.textContent = serialCode;
+
+        if (state.interactionCount === 0) {
+          dom.finalVerdict.textContent =
+            "Remarkable discipline: you touched nothing, changed nothing, and achieved pure Zen emptiness.";
+        } else if (state.interactionCount < 10) {
+          dom.finalVerdict.textContent =
+            "You gently poked the void a few times, confirmed it was empty, and stayed anyway. True mastery.";
+        } else {
+          dom.finalVerdict.textContent =
+            `You performed ${state.interactionCount} deliberate interactions trying to find a point. None was found.`;
+        }
+
+        // Cinematic flash & transition
+        dom.flash.classList.add("active");
+        triggerHaptic([20, 45, 30]);
+        SoundEngine.playRevealChord();
+
+        setTimeout(() => {
+          switchScreen("reveal");
+        }, 320);
+
+        setTimeout(() => {
+          dom.flash.classList.remove("active");
+        }, 900);
+      }
+
+      /* ========================================================================
+         8. UNEXPECTED INTERACTIONS HANDLERS
+         ======================================================================== */
+      function openDiscoveryModal() {
+        incrementInteractions();
+        triggerHaptic(15);
+        SoundEngine.playPulse(540, 0.14);
+
+        clearInterval(state.countdownTimer);
+        let count = 3;
+
+        dom.modalKicker.textContent = "HIGH-PRIORITY ANOMALY";
+        dom.modalCountdown.style.display = "block";
+        dom.modalCountdown.textContent = String(count);
+        dom.modalTitle.style.display = "none";
+        dom.modalSub.textContent = "Decrypting extraordinary payload...";
+        dom.modalCloseBtn.style.display = "none";
+
+        dom.modal.classList.add("open");
+        dom.modal.setAttribute("aria-hidden", "false");
+
+        state.countdownTimer = setInterval(() => {
+          count -= 1;
+          if (count > 0) {
+            dom.modalCountdown.textContent = String(count);
+            triggerHaptic(10);
+            SoundEngine.playPulse(420 + (3 - count) * 80, 0.1);
+          } else {
+            clearInterval(state.countdownTimer);
+            dom.modalCountdown.style.display = "none";
+            dom.modalKicker.textContent = "PAYLOAD VERIFIED";
+            dom.modalTitle.style.display = "block";
+            dom.modalSub.textContent = "Significance level: 0.00%. Thank you for your patience.";
+            dom.modalCloseBtn.style.display = "inline-flex";
+            dom.discoveryDesc.textContent = "Verified empty. Anomaly resolved.";
+            dom.btnDiscovery.textContent = "Verify Again";
+            triggerHaptic([15, 30, 15]);
+            SoundEngine.playPulse(280, 0.25);
+          }
+        }, 950);
+      }
+
+      function closeDiscoveryModal() {
+        clearInterval(state.countdownTimer);
+        dom.modal.classList.remove("open");
+        dom.modal.setAttribute("aria-hidden", "true");
+      }
+
+      function handleAbsenceToggle() {
+        incrementInteractions();
+        state.polarityRight = !state.polarityRight;
+        dom.btnToggle.setAttribute("aria-checked", String(state.polarityRight));
+        triggerHaptic(14);
+        SoundEngine.playPulse(state.polarityRight ? 580 : 410, 0.11);
+
+        if (state.polarityRight) {
+          dom.toggleDesc.textContent = "Polarity: Right Hemisphere (0.00 impact)";
+          showToast("Absence shifted from Left to Right. Significance remains zero.");
+        } else {
+          dom.toggleDesc.textContent = "Polarity: Left Hemisphere (0.00 impact)";
+          showToast("Absence restored to Left. Still completely meaningless.");
+        }
+      }
+
+      function bindAccelerateButton() {
+        const startAccel = (e) => {
+          e.preventDefault();
+          if (state.screen !== "experience") return;
+          incrementInteractions();
+          state.isAccelerating = true;
+          dom.btnAccelerate.classList.add("holding");
+          dom.btnAccelerate.textContent = "Accelerating...";
+          dom.accelerateDesc.textContent = "Working harder to reach nothing faster.";
+          triggerHaptic(12);
+          SoundEngine.playPulse(600, 0.15);
+        };
+
+        const stopAccel = () => {
+          if (!state.isAccelerating) return;
+          state.isAccelerating = false;
+          dom.btnAccelerate.classList.remove("holding");
+          dom.btnAccelerate.textContent = "Hold to Accelerate";
+          dom.accelerateDesc.textContent = "Hold to work harder toward nothing.";
+        };
+
+        dom.btnAccelerate.addEventListener("pointerdown", startAccel);
+        dom.btnAccelerate.addEventListener("pointerup", stopAccel);
+        dom.btnAccelerate.addEventListener("pointerleave", stopAccel);
+        dom.btnAccelerate.addEventListener("pointercancel", stopAccel);
+      }
+
+      /* ========================================================================
+         9. WHATSAPP SHARING, COPY LINK & CLEAN RESTART
+         ======================================================================== */
+      function getDeployUrl() {
+        const href = window.location.href;
+        if (href && (href.startsWith("http://") || href.startsWith("https://"))) {
+          return href;
+        }
+        return "";
+      }
+
+      function handleWhatsAppShare() {
+        triggerHaptic(15);
+        const spentText = dom.finalTime.textContent || "01m 35s";
+        const deployUrl = getDeployUrl();
+
+        const message = deployUrl
+          ? `I just spent ${spentText} on THE NOTHING PROJECT and unlocked "OFFICIAL NOTHING EXPERT". Honestly, you need to experience this yourself. Don't skip the ending:\n${deployUrl}`
+          : `I just spent ${spentText} on THE NOTHING PROJECT and unlocked "OFFICIAL NOTHING EXPERT" — an extraordinary experience of absolutely nothing.`;
+
+        const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+        const popup = window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!popup) {
+          window.location.href = waUrl;
+        }
+      }
+
+      function handleCopyLink() {
+        triggerHaptic(12);
+        const deployUrl = getDeployUrl();
+
+        if (!deployUrl) {
+          showToast("Local preview mode — deploy to Firebase or GitHub Pages to share a live link.");
+          return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(deployUrl)
+            .then(() => showToast("Link copied. Send nothing to someone important."))
+            .catch(() => fallbackCopyText(deployUrl));
+        } else {
+          fallbackCopyText(deployUrl);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          showToast("Link copied. Send nothing to someone important.");
+        } catch (_) {
+          showToast("Unable to copy automatically. Copy the URL from your browser bar.");
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      function handleRestart() {
+        if (state.isTransitioning) return;
+        cancelAnimationFrame(state.calibrationRaf);
+        cancelAnimationFrame(state.experienceRaf);
+        clearInterval(state.countdownTimer);
+        closeDiscoveryModal();
+
+        triggerHaptic(15);
+        SoundEngine.playPulse(440, 0.14);
+
+        dom.calFill.style.width = "0%";
+        dom.calPercent.textContent = "0%";
+        dom.calStatus.textContent = CALIBRATION_MESSAGES[0].text;
+
+        switchScreen("landing");
+      }
+
+      /* ========================================================================
+         10. INITIALIZATION & EVENT WIRING
+         ======================================================================== */
+      function initApp() {
+        VoidCanvas.init();
+
+        dom.soundBtn.addEventListener("click", () => SoundEngine.toggle());
+        dom.startBtn.addEventListener("click", startCalibration);
+        dom.btnDiscovery.addEventListener("click", openDiscoveryModal);
+        dom.modalCloseBtn.addEventListener("click", closeDiscoveryModal);
+        dom.btnToggle.addEventListener("click", handleAbsenceToggle);
+        bindAccelerateButton();
+
+        dom.whatsappBtn.addEventListener("click", handleWhatsAppShare);
+        dom.copyBtn.addEventListener("click", handleCopyLink);
+        dom.restartBtn.addEventListener("click", handleRestart);
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
