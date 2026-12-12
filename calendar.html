@@ -1352,3 +1352,1030 @@
   ];
   const MONTHS_SHORT = ["জানু", "ফেব্রু", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
   const DAY_NAMES_BN = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+const DEFAULT_HOLIDAYS = {
+    "2026-02-04": "শব-ই-বরাত",
+    "2026-02-21": "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস",
+    "2026-03-17": "শব-ই-কদর",
+    "2026-03-19": "ঈদুল ফিতর ছুটি",
+    "2026-03-20": "ঈদুল ফিতর ছুটি",
+    "2026-03-21": "ঈদুল ফিতর",
+    "2026-03-22": "ঈদুল ফিতর ছুটি",
+    "2026-03-23": "ঈদুল ফিতর ছুটি",
+    "2026-03-26": "স্বাধীনতা ও জাতীয় দিবস",
+    "2026-04-14": "পহেলা বৈশাখ",
+    "2026-05-01": "মে দিবস ও বুদ্ধ পূর্ণিমা",
+    "2026-05-26": "ঈদুল আযহা ছুটি",
+    "2026-05-27": "ঈদুল আযহা ছুটি",
+    "2026-05-28": "ঈদুল আযহা",
+    "2026-05-29": "ঈদুল আযহা ছুটি",
+    "2026-05-30": "ঈদুল আযহা ছুটি",
+    "2026-05-31": "ঈদুল আযহা ছুটি",
+    "2026-06-26": "আশুরা",
+    "2026-07-01": "ব্যাংক হলিডে (অর্ধবার্ষিক সমাপনী)",
+    "2026-08-05": "জুলাই গণঅভ্যুত্থান দিবস",
+    "2026-08-25": "ঈদে মিলাদুন্নবী",
+    "2026-09-03": "জন্মাষ্টমী",
+    "2026-10-20": "দুর্গাপূজা (নবমী)",
+    "2026-10-21": "বিজয়া দশমী",
+    "2026-10-22": "দুর্গাপূজা ছুটি",
+    "2026-11-07": "জাতীয় বিপ্লব ও সংহতি দিবস",
+    "2026-12-16": "বিজয় দিবস",
+    "2026-12-25": "বড়দিন",
+    "2026-12-31": "ব্যাংক হলিডে (বার্ষিক সমাপনী)",
+    "2027-01-24": "শব-ই-বরাত",
+    "2027-02-21": "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস",
+    "2027-03-05": "জুমাতুল বিদা",
+    "2027-03-07": "শব-ই-কদর",
+    "2027-03-08": "ঈদুল ফিতর ছুটি",
+    "2027-03-09": "ঈদুল ফিতর ছুটি",
+    "2027-03-10": "ঈদুল ফিতর",
+    "2027-03-11": "ঈদুল ফিতর ছুটি",
+    "2027-03-12": "ঈদুল ফিতর ছুটি",
+    "2027-03-26": "স্বাধীনতা ও জাতীয় দিবস",
+    "2027-04-14": "পহেলা বৈশাখ",
+    "2027-05-01": "মে দিবস",
+    "2027-05-15": "ঈদুল আযহা ছুটি",
+    "2027-05-16": "ঈদুল আযহা ছুটি",
+    "2027-05-17": "ঈদুল আযহা",
+    "2027-05-18": "ঈদুল আযহা ছুটি",
+    "2027-05-19": "ঈদুল আযহা ছুটি",
+    "2027-05-20": "বুদ্ধ পূর্ণিমা / ঈদুল আযহা ছুটি",
+    "2027-06-16": "আশুরা",
+    "2027-07-01": "ব্যাংক হলিডে (অর্ধবার্ষিক সমাপনী)",
+    "2027-08-05": "জুলাই গণঅভ্যুত্থান দিবস",
+    "2027-08-15": "ঈদে মিলাদুন্নবী",
+    "2027-08-25": "জন্মাষ্টমী",
+    "2027-10-09": "দুর্গাপূজা (নবমী)",
+    "2027-10-10": "বিজয়া দশমী",
+    "2027-11-07": "জাতীয় বিপ্লব ও সংহতি দিবস",
+    "2027-12-16": "বিজয় দিবস",
+    "2027-12-25": "বড়দিন",
+    "2027-12-31": "ব্যাংক হলিডে (বার্ষিক সমাপনী)"
+  };
+
+  // Preserved localStorage keys + new structured state
+  const STORAGE_SELECTED_KEY = "eshan_kisti_selected_v5";
+  const STORAGE_HOLIDAYS_KEY = "eshan_kisti_holidays_v5";
+  const STORAGE_THEME_KEY = "eshan_kisti_theme_v1";
+  const STORAGE_LOAN_CONFIG_KEY = "eshan_grameen_loans_v1";
+
+  const DEFAULT_LOAN_CONFIG = {
+    sunday: {
+      principal: 40000,
+      weeklyKisti: 1000,
+      totalInstallments: 46,
+      startDate: "",
+      manualPaidOffset: 0
+    },
+    wednesday: {
+      principal: 20000,
+      weeklyPrincipalKisti: 500,
+      weeklyBalance: 100,
+      totalInstallments: 46,
+      startDate: "2026-12-09",
+      openingBalance: 0,
+      withdrawals: []
+    },
+    dps: {
+      monthlyAmount: 300,
+      durationYears: 5,
+      startMonth: "2026-01",
+      priorPaidCount: 0
+    }
+  };
+
+  let selectedDates = JSON.parse(localStorage.getItem(STORAGE_SELECTED_KEY) || "{}");
+  let holidaysMap = JSON.parse(localStorage.getItem(STORAGE_HOLIDAYS_KEY) || "null");
+  if (!holidaysMap) {
+    holidaysMap = { ...DEFAULT_HOLIDAYS };
+    localStorage.setItem(STORAGE_HOLIDAYS_KEY, JSON.stringify(holidaysMap));
+  }
+
+  let savedCfg = JSON.parse(localStorage.getItem(STORAGE_LOAN_CONFIG_KEY) || "null");
+  let loanConfig = {
+    sunday: { ...DEFAULT_LOAN_CONFIG.sunday, ...(savedCfg && savedCfg.sunday ? savedCfg.sunday : {}) },
+    wednesday: {
+      ...DEFAULT_LOAN_CONFIG.wednesday,
+      ...(savedCfg && savedCfg.wednesday ? savedCfg.wednesday : {}),
+      withdrawals: savedCfg && savedCfg.wednesday && Array.isArray(savedCfg.wednesday.withdrawals) ? savedCfg.wednesday.withdrawals : []
+    },
+    dps: { ...DEFAULT_LOAN_CONFIG.dps, ...(savedCfg && savedCfg.dps ? savedCfg.dps : {}) }
+  };
+
+  function saveLoanConfig() {
+    localStorage.setItem(STORAGE_LOAN_CONFIG_KEY, JSON.stringify(loanConfig));
+  }
+
+  const now = new Date();
+  const TODAY_KEY = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  let currentYear = now.getFullYear();
+  let currentMonth = now.getMonth();
+  if (currentYear < 2026 || currentYear > 2027) {
+    currentYear = 2026;
+    currentMonth = 11;
+  }
+
+  let isEditMode = false;
+  let activeTab = "calendar";
+  let lastMonthlyStats = { remaining: 0, remainingCount: 0, total: 0, tapped: 0 };
+  function toBnNum(num) {
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    return Number(num).toLocaleString('en-US').replace(/\d/g, d => bnDigits[d]);
+  }
+
+  function formatDateKey(year, month, day) {
+    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  function parseDateKey(key) {
+    if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function formatBnDate(key) {
+    const dt = parseDateKey(key);
+    if (!dt) return "তারিখ সেট নেই";
+    return `${toBnNum(dt.getDate())} ${MONTHS_BN[dt.getMonth()]} ${toBnNum(dt.getFullYear()).replace(/,/g, '')}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  /* Theme Handling */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(STORAGE_THEME_KEY, theme);
+    const icon = document.getElementById("themeIcon");
+    if (theme === "dark") {
+      icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+    } else {
+      icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+    }
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
+  }
+
+  /* Core Loan & DPS Calculation Engine */
+  function simulateWeeklyLoan(startDateKey, targetDow, totalInstallments, upToKey) {
+    const startDt = parseDateKey(startDateKey);
+    if (!startDt) {
+      return { hasStart: false, paidCount: 0, remainingCount: totalInstallments, payoffDateKey: null };
+    }
+    let cursor = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+    let count = 0;
+    let paidCount = 0;
+    let payoffDateKey = null;
+    let safety = 0;
+
+    while (count < totalInstallments && safety < 1500) {
+      safety++;
+      if (cursor.getDay() === targetDow) {
+        const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        if (!holidaysMap[key]) {
+          count++;
+          if (key <= upToKey) {
+            paidCount++;
+          }
+          if (count === totalInstallments) {
+            payoffDateKey = key;
+          }
+        }
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    return {
+      hasStart: true,
+      paidCount,
+      remainingCount: Math.max(0, totalInstallments - paidCount),
+      payoffDateKey
+    };
+  }
+
+  function getDpsStatus(upToKey) {
+    const cfg = loanConfig.dps;
+    const totalMonths = (Number(cfg.durationYears) || 5) * 12;
+    const priorPaid = Math.max(0, Number(cfg.priorPaidCount) || 0);
+    const [sy, sm] = (cfg.startMonth || "2026-01").split('-').map(Number);
+
+    let activeDates = [];
+    let paidSinceStart = 0;
+    let cursorY = sy || 2026;
+    let cursorM = (sm || 1) - 1;
+    const neededFromStart = Math.max(0, totalMonths - priorPaid);
+
+    let safety = 0;
+    while (activeDates.length < neededFromStart && safety < 240) {
+      safety++;
+      for (let d = 1; d <= 7; d++) {
+        const dt = new Date(cursorY, cursorM, d);
+        if (dt.getDay() === 3) {
+          const key = formatDateKey(cursorY, cursorM, d);
+          if (!holidaysMap[key]) {
+            activeDates.push(key);
+            if (key <= upToKey) {
+              paidSinceStart++;
+            }
+          }
+          break;
+        }
+      }
+      cursorM++;
+      if (cursorM > 11) {
+        cursorM = 0;
+        cursorY++;
+      }
+    }
+
+    const totalPaidInstallments = Math.min(totalMonths, priorPaid + paidSinceStart);
+    const remainingInstallments = Math.max(0, totalMonths - totalPaidInstallments);
+    const maturityDateKey = activeDates.length > 0 ? activeDates[activeDates.length - 1] : null;
+    const totalSavedAmount = totalPaidInstallments * (Number(cfg.monthlyAmount) || 300);
+
+    return {
+      totalMonths,
+      totalPaidInstallments,
+      remainingInstallments,
+      totalSavedAmount,
+      maturityDateKey,
+      activeDatesSet: new Set(activeDates)
+    };
+  }
+
+  function getBaseWednesdayAmount(year, month, day) {
+    if (year < 2026) return 850;
+    if (year > 2026) return 600;
+    if (month < 11) return 850;
+    if (month === 11 && day <= 2) return 850;
+    return 600;
+  }
+
+  function isFirstWednesdayOfMonth(day, dow) {
+    return dow === 3 && day <= 7;
+  }
+
+  function getKistiDetails(year, month, day, dow, sunSim, wedSim, dpsStatus) {
+    const key = formatDateKey(year, month, day);
+    if (dow === 0) {
+      if (sunSim.hasStart && sunSim.payoffDateKey && key > sunSim.payoffDateKey) {
+        return { total: 0, base: 0, dps: 0, isFirstWed: false };
+      }
+      return { total: SUNDAY_AMOUNT, base: SUNDAY_AMOUNT, dps: 0, isFirstWed: false };
+    }
+    if (dow === 3) {
+      let base = getBaseWednesdayAmount(year, month, day);
+      if (wedSim.hasStart && wedSim.payoffDateKey && key > wedSim.payoffDateKey) {
+        base = 0;
+      }
+      const isFirstWed = isFirstWednesdayOfMonth(day, dow);
+      let dps = 0;
+      if (isFirstWed) {
+        if (!dpsStatus.maturityDateKey || key <= dpsStatus.maturityDateKey) {
+          dps = DPS_AMOUNT;
+        }
+      }
+      return { total: base + dps, base, dps, isFirstWed: dps > 0 };
+    }
+    return { total: 0, base: 0, dps: 0, isFirstWed: false };
+  }
+  /* Navigation & Tabs */
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById("tabBtnCalendar").classList.toggle("active", tab === "calendar");
+    document.getElementById("tabBtnLoans").classList.toggle("active", tab === "loans");
+    document.getElementById("panelCalendar").classList.toggle("active", tab === "calendar");
+    document.getElementById("panelLoans").classList.toggle("active", tab === "loans");
+    if (tab === "loans") {
+      renderLoanTrackers();
+    }
+  }
+
+  function initSelectors() {
+    const mSel = document.getElementById("monthSelect");
+    const ySel = document.getElementById("yearSelect");
+    MONTHS_BN.forEach((name, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = name;
+      mSel.appendChild(opt);
+    });
+    [2026, 2027].forEach(yr => {
+      const opt = document.createElement("option");
+      opt.value = yr;
+      opt.textContent = toBnNum(yr).replace(/,/g, '');
+      ySel.appendChild(opt);
+    });
+  }
+
+  function renderQuickJumps() {
+    const strip = document.getElementById("quickJumpStrip");
+    const targets = [
+      { y: now.getFullYear(), m: now.getMonth(), label: "চলতি মাস" },
+      { y: 2026, m: 11, label: "ডিসে ২০২৬" },
+      { y: 2027, m: 0, label: "জানু ২০২৭" },
+      { y: 2027, m: 2, label: "মার্চ ২০২৭" },
+      { y: 2027, m: 4, label: "মে ২০২৭" },
+      { y: 2027, m: 9, label: "অক্টো ২০২৭" }
+    ];
+    const seen = new Set();
+    strip.innerHTML = targets.filter(t => {
+      if (t.y < 2026 || t.y > 2027) return false;
+      const id = `${t.y}-${t.m}`;
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    }).map(t => {
+      const isAct = t.y === currentYear && t.m === currentMonth;
+      return `<button class="jump-pill ${isAct ? 'active' : ''}" onclick="jumpTo(${t.y}, ${t.m})">${t.label}</button>`;
+    }).join("");
+  }
+
+  function syncSelectors() {
+    document.getElementById("monthSelect").value = currentMonth;
+    document.getElementById("yearSelect").value = currentYear;
+    renderQuickJumps();
+  }
+
+  function jumpTo(yr, mo) {
+    currentYear = yr;
+    currentMonth = mo;
+    syncSelectors();
+    renderAll();
+  }
+
+  function onSelectChange() {
+    currentMonth = parseInt(document.getElementById("monthSelect").value, 10);
+    currentYear = parseInt(document.getElementById("yearSelect").value, 10);
+    renderQuickJumps();
+    renderAll();
+  }
+
+  function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentYear < 2026) { currentYear = 2026; currentMonth = 0; }
+    if (currentYear > 2027) { currentYear = 2027; currentMonth = 11; }
+    syncSelectors();
+    renderAll();
+  }
+
+  function toggleEditMode() {
+    isEditMode = document.getElementById("holidayEditToggle").checked;
+    document.getElementById("editBanner").classList.toggle("show", isEditMode);
+  }
+
+  function clearMonthSelection() {
+    const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+    Object.keys(selectedDates).forEach(k => {
+      if (k.startsWith(prefix)) delete selectedDates[k];
+    });
+    localStorage.setItem(STORAGE_SELECTED_KEY, JSON.stringify(selectedDates));
+    renderAll();
+    showToast("এই মাসের সিলেকশন মুছে ফেলা হয়েছে");
+  }
+
+  function updateNextKistiSpotlight(sunSim, wedSim, dpsStatus) {
+    let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    let found = null;
+    for (let i = 0; i < 60; i++) {
+      const y = cursor.getFullYear();
+      const m = cursor.getMonth();
+      const d = cursor.getDate();
+      const dow = cursor.getDay();
+      const key = formatDateKey(y, m, d);
+      if (!holidaysMap[key] && (dow === 0 || dow === 3)) {
+        const det = getKistiDetails(y, m, d, dow, sunSim, wedSim, dpsStatus);
+        if (det.total > 0) {
+          found = { key, d, m, dow, total: det.total, isFirstWed: det.isFirstWed };
+          break;
+        }
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    const txtEl = document.getElementById("nextKistiText");
+    const badgeEl = document.getElementById("nextKistiBadge");
+    if (found) {
+      const dpsNote = found.isFirstWed ? " (DPS সহ)" : "";
+      txtEl.textContent = `পরবর্তী: ${toBnNum(found.d)} ${MONTHS_SHORT[found.m]} (${DAY_NAMES_BN[found.dow]})${dpsNote}`;
+      badgeEl.textContent = `${toBnNum(found.total)} ৳`;
+    } else {
+      txtEl.textContent = "আগামী ৬০ দিনে নির্ধারিত কিস্তি নেই";
+      badgeEl.textContent = "০ ৳";
+    }
+  }
+
+  function handleDayClick(dateKey, dayOfWeek, dayNum) {
+    if (isEditMode) {
+      if (holidaysMap[dateKey]) {
+        const oldName = holidaysMap[dateKey];
+        delete holidaysMap[dateKey];
+        localStorage.setItem(STORAGE_HOLIDAYS_KEY, JSON.stringify(holidaysMap));
+        renderAll();
+        showToast(`ছুটি বাতিল: ${toBnNum(dayNum)} তারিখ (${oldName})`);
+      } else {
+        openAddHolidaySheet(dateKey, dayNum);
+      }
+      return;
+    }
+
+    if (holidaysMap[dateKey]) {
+      const el = document.getElementById(`hol-item-${dateKey}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        el.classList.remove("highlight-pulse");
+        void el.offsetWidth;
+        el.classList.add("highlight-pulse");
+      }
+      showToast(`${holidaysMap[dateKey]} — ব্যাংক ছুটিতে কিস্তি বন্ধ`);
+      return;
+    }
+
+    if (dayOfWeek !== 0 && dayOfWeek !== 3) {
+      showToast("শুধুমাত্র রবিবার ও বুধবার কিস্তির তারিখ");
+      return;
+    }
+
+    if (selectedDates[dateKey]) {
+      delete selectedDates[dateKey];
+    } else {
+      selectedDates[dateKey] = true;
+    }
+    localStorage.setItem(STORAGE_SELECTED_KEY, JSON.stringify(selectedDates));
+    renderAll();
+  }
+  function renderAll() {
+    const sunSim = simulateWeeklyLoan(loanConfig.sunday.startDate, 0, loanConfig.sunday.totalInstallments, TODAY_KEY);
+    const wedSim = simulateWeeklyLoan(loanConfig.wednesday.startDate, 3, loanConfig.wednesday.totalInstallments, TODAY_KEY);
+    const dpsStatus = getDpsStatus(TODAY_KEY);
+
+    updateNextKistiSpotlight(sunSim, wedSim, dpsStatus);
+
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
+
+    const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    let tappedSum = 0;
+    let tappedCount = 0;
+    let remainingSum = 0;
+    let remainingCount = 0;
+    let passedSum = 0;
+
+    let activeSunCount = 0, activeSunTotal = 0;
+    let activeWedCount = 0, activeWedTotal = 0;
+    let activeDpsTotal = 0, skippedKistiCount = 0;
+    let monthHolidays = [];
+
+    for (let i = 0; i < firstDayIndex; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-box empty";
+      grid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateObj = new Date(currentYear, currentMonth, day);
+      const dow = dateObj.getDay();
+      const dateKey = formatDateKey(currentYear, currentMonth, day);
+      const holidayName = holidaysMap[dateKey];
+      const details = getKistiDetails(currentYear, currentMonth, day, dow, sunSim, wedSim, dpsStatus);
+      const kistiAmount = details.total;
+      const isPast = dateKey <= TODAY_KEY;
+
+      if (holidayName) {
+        monthHolidays.push({ dateKey, day, dow, name: holidayName, kistiAmount });
+        if (kistiAmount > 0) {
+          skippedKistiCount++;
+          if (selectedDates[dateKey]) delete selectedDates[dateKey];
+        }
+      } else if (kistiAmount > 0) {
+        if (dow === 0) {
+          activeSunCount++;
+          activeSunTotal += details.total;
+        } else if (dow === 3) {
+          activeWedCount++;
+          activeWedTotal += details.total;
+          activeDpsTotal += details.dps;
+        }
+        if (isPast) {
+          passedSum += kistiAmount;
+        } else {
+          remainingSum += kistiAmount;
+          remainingCount++;
+        }
+      }
+
+      const isSelected = !holidayName && kistiAmount > 0 && Boolean(selectedDates[dateKey]);
+      if (isSelected) {
+        tappedSum += kistiAmount;
+        tappedCount++;
+      }
+
+      const cell = document.createElement("div");
+      cell.className = "day-box";
+      if (dateKey === TODAY_KEY) cell.classList.add("today");
+      if (isPast && kistiAmount > 0 && !holidayName) cell.classList.add("past-kisti");
+
+      if (holidayName) {
+        cell.classList.add("hol-cell");
+      } else if (kistiAmount > 0) {
+        if (dow === 0) cell.classList.add("sun-cell");
+        else if (details.isFirstWed) cell.classList.add("dps-cell");
+        else cell.classList.add("wed-cell");
+      }
+
+      if (isSelected) cell.classList.add("selected");
+
+      let html = `<span class="day-number">${toBnNum(day)}</span>`;
+      if (isSelected) html += `<span class="selected-check">✓</span>`;
+
+      if (holidayName) {
+        if (kistiAmount > 0) html += `<span class="off-pill">OFF</span>`;
+        html += `<span class="hol-label" title="${holidayName}">${holidayName}</span>`;
+      } else if (kistiAmount > 0) {
+        if (details.isFirstWed) html += `<span class="sub-micro-tag">+DPS</span>`;
+        html += `<span class="amount-pill">${toBnNum(kistiAmount)}৳</span>`;
+      }
+
+      cell.innerHTML = html;
+      cell.onclick = () => handleDayClick(dateKey, dow, day);
+      grid.appendChild(cell);
+    }
+
+    const monthlyTotal = activeSunTotal + activeWedTotal;
+    lastMonthlyStats = { remaining: remainingSum, remainingCount, total: monthlyTotal, tapped: tappedSum };
+
+    const isCurrentMonthView = currentYear === now.getFullYear() && currentMonth === now.getMonth();
+    document.getElementById("remainingTileLabel").textContent = isCurrentMonthView ? "এই মাসে অবশিষ্ট লাগবে" : "এই মাসে মোট লাগবে";
+    document.getElementById("remainingTotal").textContent = `${toBnNum(remainingSum)} ৳`;
+    document.getElementById("remainingMeta").textContent = isCurrentMonthView
+      ? `আজকের পর বাকি ${toBnNum(remainingCount)}টি কিস্তি`
+      : `ছুটি বাদে মোট ${toBnNum(remainingCount)}টি কিস্তি`;
+
+    document.getElementById("tappedTotal").textContent = `${toBnNum(tappedSum)} ৳`;
+    document.getElementById("tappedCount").textContent = tappedCount > 0
+      ? `${toBnNum(tappedCount)}টি ট্যাপ • মোট: ${toBnNum(monthlyTotal)}৳`
+      : `মাসিক মোট: ${toBnNum(monthlyTotal)} ৳`;
+
+    const pct = monthlyTotal > 0 ? Math.min(100, Math.round((passedSum / monthlyTotal) * 100)) : 0;
+    document.getElementById("monthProgressFill").style.width = `${pct}%`;
+
+    const dpsNote = activeDpsTotal > 0 ? ` + DPS ${toBnNum(activeDpsTotal)}৳` : ``;
+    document.getElementById("monthlyBreakdown").innerHTML = `
+      <span>রবি: <b>${toBnNum(activeSunCount)}টি</b> (${toBnNum(activeSunTotal)}৳) • বুধ: <b>${toBnNum(activeWedCount)}টি</b> (${toBnNum(activeWedTotal)}৳${dpsNote})</span>
+      <span class="holiday-chip">ছুটিতে বন্ধ: ${toBnNum(skippedKistiCount)}টি</span>
+    `;
+
+    // Holiday List
+    const hContainer = document.getElementById("holidayListContainer");
+    document.getElementById("holidayCountBadge").textContent = `${toBnNum(monthHolidays.length)}টি`;
+    if (monthHolidays.length === 0) {
+      hContainer.innerHTML = `<div style="font-size:0.74rem;color:var(--text-muted);text-align:center;padding:8px;">এই মাসে কোনো ব্যাংক ছুটি নেই।</div>`;
+    } else {
+      hContainer.innerHTML = monthHolidays.map(h => {
+        const badge = h.kistiAmount > 0 ? `${DAY_NAMES_BN[h.dow]} • ${toBnNum(h.kistiAmount)}৳ বন্ধ` : DAY_NAMES_BN[h.dow];
+        return `<div class="holiday-row" id="hol-item-${h.dateKey}">
+          <span><b>${toBnNum(h.day)} তারিখ:</b> ${h.name}</span>
+          <span class="holiday-tag-right">${badge}</span>
+        </div>`;
+      }).join("");
+    }
+
+    if (activeTab === "loans") {
+      renderLoanTrackers();
+    }
+  }
+
+  /* Loan & Savings Trackers View */
+  function renderLoanTrackers() {
+    const sunCfg = loanConfig.sunday;
+    const sunSim = simulateWeeklyLoan(sunCfg.startDate, 0, sunCfg.totalInstallments, TODAY_KEY);
+    const sunPaid = sunSim.hasStart ? sunSim.paidCount : Math.min(sunCfg.totalInstallments, Number(sunCfg.manualPaidOffset) || 0);
+    const sunRem = Math.max(0, sunCfg.totalInstallments - sunPaid);
+    const sunTotalPayable = sunCfg.totalInstallments * sunCfg.weeklyKisti;
+    const sunRemAmount = sunRem * sunCfg.weeklyKisti;
+    const sunPct = Math.round((sunPaid / sunCfg.totalInstallments) * 100);
+
+    const wedCfg = loanConfig.wednesday;
+    const wedSim = simulateWeeklyLoan(wedCfg.startDate, 3, wedCfg.totalInstallments, TODAY_KEY);
+    const wedPaid = wedSim.paidCount;
+    const wedRem = wedSim.remainingCount;
+    const wedRemLoanAmount = wedRem * wedCfg.weeklyPrincipalKisti;
+    const wedPct = Math.round((wedPaid / wedCfg.totalInstallments) * 100);
+
+    const autoSavedFromNewLoan = wedPaid * (Number(wedCfg.weeklyBalance) || 100);
+    const openingBal = Number(wedCfg.openingBalance) || 0;
+    const totalWithdrawn = wedCfg.withdrawals.reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
+    const netSavingsBalance = openingBal + autoSavedFromNewLoan - totalWithdrawn;
+
+    const dpsCfg = loanConfig.dps;
+    const dpsStatus = getDpsStatus(TODAY_KEY);
+    const dpsPct = Math.min(100, Math.round((dpsStatus.totalPaidInstallments / dpsStatus.totalMonths) * 100));
+    const container = document.getElementById("loanTrackersContainer");
+    container.innerHTML = `
+      <!-- 1. Sunday Loan Card -->
+      <div class="tracker-card">
+        <div class="tracker-header">
+          <div>
+            <span class="tracker-badge badge-sun">রবিবারের কিস্তি (বড়মার মাধ্যমে)</span>
+            <div class="tracker-title">৪০,০০০৳ গ্রামীণ ব্যাংক লোন</div>
+            <div class="tracker-sub">সাপ্তাহিক ১,০০০৳ • মোট ${toBnNum(sunCfg.totalInstallments)}টি কিস্তি (ব্যালেন্স প্রযোজ্য নয়)</div>
+          </div>
+          <button class="edit-pill-btn" onclick="openSundayEditSheet()">তথ্য সেট / এডিট</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-lbl">পরিশোধিত কিস্তি</div>
+            <div class="metric-val green">${toBnNum(sunPaid)} / ${toBnNum(sunCfg.totalInstallments)} টি</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">বাকি কিস্তি সংখ্যা</div>
+            <div class="metric-val">${toBnNum(sunRem)} টি</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">পরিশোধের বাকি টাকা</div>
+            <div class="metric-val accent">${toBnNum(sunRemAmount)} ৳</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">মোট পরিশোধযোগ্য</div>
+            <div class="metric-val">${toBnNum(sunTotalPayable)} ৳</div>
+          </div>
+        </div>
+
+        <div class="loan-bar-wrap">
+          <div class="loan-bar-top">
+            <span>লোন পরিশোধ অগ্রগতি</span>
+            <span>${toBnNum(sunPct)}%</span>
+          </div>
+          <div class="loan-bar-bg">
+            <div class="loan-bar-fill" style="width:${sunPct}%;background:var(--sun-text);"></div>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <span>শুরু: <b>${sunCfg.startDate ? formatBnDate(sunCfg.startDate) : "পাশবই দেখে সেট করুন"}</b></span>
+          <span>শেষ: <b>${sunSim.payoffDateKey ? formatBnDate(sunSim.payoffDateKey) : "—"}</b></span>
+        </div>
+      </div>
+
+      <!-- 2. Wednesday Loan & 100 Tk Running Balance Card -->
+      <div class="tracker-card">
+        <div class="tracker-header">
+          <div>
+            <span class="tracker-badge badge-wed">বুধবারের কিস্তি + সঞ্চয়</span>
+            <div class="tracker-title">২০,০০০৳ গ্রামীণ ব্যাংক লোন</div>
+            <div class="tracker-sub">৫০০৳ মূল কিস্তি + ১০০৳ সাপ্তাহিক ব্যালেন্স (মোট ৬০০৳)</div>
+          </div>
+          <button class="edit-pill-btn" onclick="openWednesdayEditSheet()">এডিট</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-lbl">কিস্তি গেল / বাকি</div>
+            <div class="metric-val green">${toBnNum(wedPaid)} গেল • ${toBnNum(wedRem)} বাকি</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">লোনের বাকি দেনা</div>
+            <div class="metric-val accent">${toBnNum(wedRemLoanAmount)} ৳</div>
+          </div>
+        </div>
+
+        <div class="loan-bar-wrap">
+          <div class="loan-bar-top">
+            <span>৪৬ কিস্তির অগ্রগতি (${toBnNum(wedPaid * 500)}৳ / ২৩,০০০৳)</span>
+            <span>${toBnNum(wedPct)}%</span>
+          </div>
+          <div class="loan-bar-bg">
+            <div class="loan-bar-fill" style="width:${wedPct}%;background:var(--wed-text);"></div>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <span>১ম কিস্তি: <b>${formatBnDate(wedCfg.startDate)}</b></span>
+          <span>সম্ভাব্য শেষ: <b>${wedSim.payoffDateKey ? formatBnDate(wedSim.payoffDateKey) : "—"}</b></span>
+        </div>
+
+        <!-- 100 Tk Running Balance Ledger -->
+        <div class="ledger-box">
+          <div class="ledger-head">
+            <span class="ledger-title">বাবার ১০০৳ ব্যালেন্স (রানিং সঞ্চয় হিসাব)</span>
+            <button class="withdraw-btn" onclick="openWithdrawSheet()">+ উত্তোলন যোগ</button>
+          </div>
+
+          <div class="ledger-summary-row">
+            <div class="mini-stat">
+              <span>আগের + নতুন জমা</span>
+              <strong style="color:var(--wed-text);">${toBnNum(openingBal + autoSavedFromNewLoan)} ৳</strong>
+            </div>
+            <div class="mini-stat">
+              <span>মোট উত্তোলন</span>
+              <strong style="color:var(--hol-text);">${toBnNum(totalWithdrawn)} ৳</strong>
+            </div>
+            <div class="mini-stat">
+              <span>বর্তমান নিট ব্যালেন্স</span>
+              <strong style="color:var(--accent);">${toBnNum(netSavingsBalance)} ৳</strong>
+            </div>
+          </div>
+
+          <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:6px;">
+            আগের জের: <b>${toBnNum(openingBal)}৳</b> + নতুন ${toBnNum(wedPaid)} সপ্তাহ × ১০০৳ = <b>${toBnNum(autoSavedFromNewLoan)}৳</b>
+          </div>
+
+          <div class="withdraw-list">
+            ${wedCfg.withdrawals.length === 0
+              ? `<div style="font-size:0.7rem;color:var(--text-faint);text-align:center;padding:4px;">এখনো কোনো উত্তোলন রেকর্ড করা হয়নি।</div>`
+              : wedCfg.withdrawals.map((w, idx) => `
+                <div class="withdraw-item">
+                  <span><b>${formatBnDate(w.date)}</b> — ${w.note || "টাকা উত্তোলন"}</span>
+                  <div style="display:flex;align-items:center;gap:4px;">
+                    <strong style="color:var(--hol-text);">-${toBnNum(w.amount)}৳</strong>
+                    <button class="del-tx-btn" onclick="deleteWithdrawal(${idx})" title="মুছুন">✕</button>
+                  </div>
+                </div>
+              `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Grameen Bank DPS / GPS Card -->
+      <div class="tracker-card">
+        <div class="tracker-header">
+          <div>
+            <span class="tracker-badge badge-dps">মাসের ১ম বুধবার • চলমান সঞ্চয়</span>
+            <div class="tracker-title">গ্রামীণ ব্যাংক DPS (GPS) হিসাব</div>
+            <div class="tracker-sub">প্রতি মাসে ৩০০৳ • ${toBnNum(dpsCfg.durationYears)} বছর (${toBnNum(dpsStatus.totalMonths)} কিস্তি) মেয়াদ</div>
+          </div>
+          <button class="edit-pill-btn" onclick="openDpsEditSheet()">DPS তথ্য দিন</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-lbl">মোট জমানো মূল টাকা</div>
+            <div class="metric-val amber">${toBnNum(dpsStatus.totalSavedAmount)} ৳</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">জমা কিস্তি / বাকি</div>
+            <div class="metric-val">${toBnNum(dpsStatus.totalPaidInstallments)} / ${toBnNum(dpsStatus.totalMonths)} টি</div>
+          </div>
+        </div>
+
+        <div class="loan-bar-wrap">
+          <div class="loan-bar-top">
+            <span>মেয়াদ পূর্ণতা (${toBnNum(dpsStatus.totalMonths * 300)}৳ মূল টার্গেট)</span>
+            <span>${toBnNum(dpsPct)}%</span>
+          </div>
+          <div class="loan-bar-bg">
+            <div class="loan-bar-fill" style="width:${dpsPct}%;background:var(--dps-text);"></div>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <span>মেয়াদ: <b>${toBnNum(dpsCfg.durationYears)} বছর (${toBnNum(dpsStatus.remainingInstallments)} মাস বাকি)</b></span>
+          <span>পূর্ণ হবে: <b>${dpsStatus.maturityDateKey ? formatBnDate(dpsStatus.maturityDateKey) : "—"}</b></span>
+        </div>
+      </div>
+    `;
+  }
+  /* Bottom Sheet Controllers */
+  function openSheet(html) {
+    document.getElementById("sheetContent").innerHTML = html;
+    document.getElementById("sheetBackdrop").classList.add("open");
+    document.getElementById("bottomSheet").classList.add("open");
+  }
+
+  function closeSheet() {
+    document.getElementById("sheetBackdrop").classList.remove("open");
+    document.getElementById("bottomSheet").classList.remove("open");
+  }
+
+  function openAddHolidaySheet(dateKey, dayNum) {
+    openSheet(`
+      <div class="sheet-title">ব্যাংক ছুটি যোগ করুন (${toBnNum(dayNum)} ${MONTHS_BN[currentMonth]})</div>
+      <div class="sheet-desc">এই তারিখে কোনো কিস্তি থাকলে তা স্বয়ংক্রিয়ভাবে OFF হয়ে যাবে।</div>
+      <div class="preset-chips">
+        <button class="preset-chip" onclick="document.getElementById('holInput').value='ব্যাংক হলিডে'">ব্যাংক হলিডে</button>
+        <button class="preset-chip" onclick="document.getElementById('holInput').value='ঈদের ছুটি'">ঈদের ছুটি</button>
+        <button class="preset-chip" onclick="document.getElementById('holInput').value='সরকারি ছুটি'">সরকারি ছুটি</button>
+        <button class="preset-chip" onclick="document.getElementById('holInput').value='বিশেষ ব্যাংক ছুটি'">বিশেষ ছুটি</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ছুটির নাম লিখুন</label>
+        <input class="sheet-input" id="holInput" type="text" value="ব্যাংক ছুটি" placeholder="যেমন: ব্যাংক হলিডে">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">বাতিল</button>
+        <button class="btn-primary" onclick="confirmAddHoliday('${dateKey}')">সংরক্ষণ করুন</button>
+      </div>
+    `);
+  }
+
+  function confirmAddHoliday(dateKey) {
+    const val = document.getElementById("holInput").value.trim() || "ব্যাংক ছুটি";
+    holidaysMap[dateKey] = val;
+    delete selectedDates[dateKey];
+    localStorage.setItem(STORAGE_HOLIDAYS_KEY, JSON.stringify(holidaysMap));
+    localStorage.setItem(STORAGE_SELECTED_KEY, JSON.stringify(selectedDates));
+    closeSheet();
+    renderAll();
+    showToast(`ব্যাংক ছুটি যোগ হয়েছে: ${val}`);
+  }
+
+  function openResetSheet() {
+    openSheet(`
+      <div class="sheet-title">ছুটির তালিকা রিসেট করবেন?</div>
+      <div class="sheet-desc">আপনার যোগ করা বা বাতিল করা সব কাস্টম ছুটি মুছে ২০২৬–২০২৭ সালের অফিশিয়াল ব্যাংক ছুটির তালিকা ফিরে আসবে।</div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">না, থাকুক</button>
+        <button class="btn-danger" onclick="confirmResetHolidays()">হ্যাঁ, রিসেট করুন</button>
+      </div>
+    `);
+  }
+
+  function confirmResetHolidays() {
+    holidaysMap = { ...DEFAULT_HOLIDAYS };
+    localStorage.setItem(STORAGE_HOLIDAYS_KEY, JSON.stringify(holidaysMap));
+    closeSheet();
+    renderAll();
+    showToast("অফিশিয়াল ছুটির তালিকা রিসেট হয়েছে");
+  }
+
+  function openSundayEditSheet() {
+    const cfg = loanConfig.sunday;
+    openSheet(`
+      <div class="sheet-title">রবিবারের ৪০,০০০৳ লোন সেটিংস</div>
+      <div class="sheet-desc">বড়মার পাশবই দেখে ১ম কিস্তি শুরুর তারিখ বসালে বাকি সব হিসাব অটোমেটিক হয়ে যাবে।</div>
+      <div class="form-group">
+        <label class="form-label">১ম কিস্তি শুরুর তারিখ (রবিবার)</label>
+        <input class="sheet-input" id="sunStartInput" type="date" value="${cfg.startDate || ''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">মোট কিস্তি সংখ্যা (সাধারণত ৪৬)</label>
+        <input class="sheet-input" id="sunTotalInput" type="number" value="${cfg.totalInstallments}" min="1" max="100">
+      </div>
+      <div class="form-group">
+        <label class="form-label">তারিখ জানা না থাকলে পরিশোধিত কিস্তি সংখ্যা দিন</label>
+        <input class="sheet-input" id="sunManualInput" type="number" value="${cfg.manualPaidOffset || 0}" min="0" max="100">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">বাতিল</button>
+        <button class="btn-primary" onclick="saveSundaySettings()">সেভ করুন</button>
+      </div>
+    `);
+  }
+
+  function saveSundaySettings() {
+    loanConfig.sunday.startDate = document.getElementById("sunStartInput").value;
+    loanConfig.sunday.totalInstallments = Math.max(1, parseInt(document.getElementById("sunTotalInput").value, 10) || 46);
+    loanConfig.sunday.manualPaidOffset = Math.max(0, parseInt(document.getElementById("sunManualInput").value, 10) || 0);
+    saveLoanConfig();
+    closeSheet();
+    renderAll();
+    showToast("রবিবারের লোনের তথ্য আপডেট হয়েছে");
+  }
+
+  function openWednesdayEditSheet() {
+    const cfg = loanConfig.wednesday;
+    openSheet(`
+      <div class="sheet-title">বুধবারের লোন ও ব্যালেন্স সেটিংস</div>
+      <div class="sheet-desc">৯ ডিসেম্বর ২০২৬ থেকে নতুন ২০,০০০৳ লোনের কিস্তি ও বাবার আগের ব্যালেন্স জের আপডেট করুন।</div>
+      <div class="form-group">
+        <label class="form-label">নতুন লোনের ১ম কিস্তির তারিখ</label>
+        <input class="sheet-input" id="wedStartInput" type="date" value="${cfg.startDate}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">মোট কিস্তি সংখ্যা</label>
+        <input class="sheet-input" id="wedTotalInput" type="number" value="${cfg.totalInstallments}" min="1" max="100">
+      </div>
+      <div class="form-group">
+        <label class="form-label">আগের জমানো ব্যালেন্স জের (Opening Balance ৳)</label>
+        <input class="sheet-input" id="wedOpenBalInput" type="number" value="${cfg.openingBalance || 0}" min="0">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">বাতিল</button>
+        <button class="btn-primary" onclick="saveWednesdaySettings()">সেভ করুন</button>
+      </div>
+    `);
+  }
+
+  function saveWednesdaySettings() {
+    loanConfig.wednesday.startDate = document.getElementById("wedStartInput").value || "2026-12-09";
+    loanConfig.wednesday.totalInstallments = Math.max(1, parseInt(document.getElementById("wedTotalInput").value, 10) || 46);
+    loanConfig.wednesday.openingBalance = Math.max(0, parseInt(document.getElementById("wedOpenBalInput").value, 10) || 0);
+    saveLoanConfig();
+    closeSheet();
+    renderAll();
+    showToast("বুধবারের লোন ও ব্যালেন্স আপডেট হয়েছে");
+  }
+
+  function openWithdrawSheet() {
+    openSheet(`
+      <div class="sheet-title">সঞ্চয় ব্যালেন্স থেকে উত্তোলন</div>
+      <div class="sheet-desc">বাবা ১০০৳ সঞ্চয় বই থেকে টাকা তুললে এখানে লিখে রাখুন।</div>
+      <div class="form-group">
+        <label class="form-label">উত্তোলনের তারিখ</label>
+        <input class="sheet-input" id="wdDateInput" type="date" value="${TODAY_KEY}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">টাকার পরিমাণ (৳)</label>
+        <input class="sheet-input" id="wdAmountInput" type="number" placeholder="যেমন: 1000" min="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">বিবরণ (ঐচ্ছিক)</label>
+        <input class="sheet-input" id="wdNoteInput" type="text" placeholder="যেমন: সংসারের প্রয়োজনে">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">বাতিল</button>
+        <button class="btn-primary" onclick="confirmWithdraw()">উত্তোলন সেভ করুন</button>
+      </div>
+    `);
+  }
+
+  function confirmWithdraw() {
+    const amt = parseInt(document.getElementById("wdAmountInput").value, 10);
+    if (!amt || amt <= 0) {
+      showToast("সঠিক টাকার পরিমাণ লিখুন");
+      return;
+    }
+    const dt = document.getElementById("wdDateInput").value || TODAY_KEY;
+    const note = document.getElementById("wdNoteInput").value.trim();
+    loanConfig.wednesday.withdrawals.unshift({ date: dt, amount: amt, note });
+    saveLoanConfig();
+    closeSheet();
+    renderAll();
+    showToast(`${toBnNum(amt)}৳ উত্তোলন যোগ হয়েছে`);
+  }
+
+  function deleteWithdrawal(idx) {
+    loanConfig.wednesday.withdrawals.splice(idx, 1);
+    saveLoanConfig();
+    renderAll();
+    showToast("উত্তোলন এন্ট্রি মুছে ফেলা হয়েছে");
+  }
+
+  function openDpsEditSheet() {
+    const cfg = loanConfig.dps;
+    openSheet(`
+      <div class="sheet-title">গ্রামীণ ব্যাংক DPS (GPS) তথ্য</div>
+      <div class="sheet-desc">পাশবই দেখে মেয়াদ (৫ বা ১০ বছর) এবং আগে কয়টি কিস্তি জমা হয়েছে তা দিন।</div>
+      <div class="form-group">
+        <label class="form-label">DPS মেয়াদ (Duration)</label>
+        <select class="sheet-input" id="dpsYearsInput">
+          <option value="5" ${Number(cfg.durationYears) === 5 ? "selected" : ""}>৫ বছর (মোট ৬০টি মাসিক কিস্তি)</option>
+          <option value="10" ${Number(cfg.durationYears) === 10 ? "selected" : ""}>১০ বছর (মোট ১২০টি মাসিক কিস্তি)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">হিসাব শুরুর মাস (যে মাস থেকে অ্যাপ ধরবে)</label>
+        <input class="sheet-input" id="dpsStartMonthInput" type="month" value="${cfg.startMonth || '2026-01'}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">উক্ত মাসের আগে জমা হওয়া কিস্তি সংখ্যা (প্রতিটি ৩০০৳)</label>
+        <input class="sheet-input" id="dpsPriorInput" type="number" value="${cfg.priorPaidCount || 0}" min="0" max="120">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-secondary" onclick="closeSheet()">বাতিল</button>
+        <button class="btn-primary" onclick="saveDpsSettings()">সেভ করুন</button>
+      </div>
+    `);
+  }
+
+  function saveDpsSettings() {
+    loanConfig.dps.durationYears = parseInt(document.getElementById("dpsYearsInput").value, 10) || 5;
+    loanConfig.dps.startMonth = document.getElementById("dpsStartMonthInput").value || "2026-01";
+    loanConfig.dps.priorPaidCount = Math.max(0, parseInt(document.getElementById("dpsPriorInput").value, 10) || 0);
+    saveLoanConfig();
+    closeSheet();
+    renderAll();
+    showToast("DPS তথ্য সংরক্ষণ করা হয়েছে");
+  }
+
+  function copySummaryText() {
+    const mName = `${MONTHS_BN[currentMonth]} ${toBnNum(currentYear).replace(/,/g, '')}`;
+    const text = `বাবার কিস্তি হিসাব (${mName})\n• অবশিষ্ট লাগবে: ${toBnNum(lastMonthlyStats.remaining)} ৳ (${toBnNum(lastMonthlyStats.remainingCount)}টি কিস্তি)\n• পুরো মাসের মোট: ${toBnNum(lastMonthlyStats.total)} ৳\n• ট্যাপ করা যোগফল: ${toBnNum(lastMonthlyStats.tapped)} ৳`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("হিসাব কপি করা হয়েছে"));
+    } else {
+      showToast("কপি সাপোর্ট করছে না");
+    }
+  }
+
+  // Initialize App
+  applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "light");
+  initSelectors();
+  syncSelectors();
+  renderAll();
+</script>
+</body>
+</html>
